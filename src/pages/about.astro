@@ -4,6 +4,7 @@ import { AUTHORS } from '../config/authors';
 import { CATEGORIES } from '../config/categories';
 import { SITE } from '../config/site.config';
 import { getPublishedArticles } from '../lib/articles';
+import ArticleCTA from '../components/ArticleCTA.astro';
 
 const articles = await getPublishedArticles();
 ---
@@ -107,4 +108,6 @@ const articles = await getPublishedArticles();
     New articles are published to the <a href="/rss.xml">RSS feed</a> as soon as they go
     live. There is also a low-volume email briefing if you would rather have it delivered.
   </p>
+
+  <ArticleCTA title="About" path={Astro.url.pathname} class="mt-16" />
 </PageLayout>
