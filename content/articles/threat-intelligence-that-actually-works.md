@@ -10,6 +10,7 @@ category: 'threat-intelligence'
 type: 'news'
 tags: ['pyramid-of-pain', 'detection-engineering', 'mitre-attack', 'intel-lifecycle', 'security-operations']
 publishDate: 2026-06-30
+updatedDate: 2026-11-29
 featured: false
 draft: false
 faq:
@@ -23,23 +24,23 @@ faq:
     answer: 'By outcomes rather than inputs. Defensible measures include ATT&CK coverage change for the adversaries named in your requirements, true-positive yield of intel-sourced detections, time from publication of a new technique to deployed detection, retrospective sweep hit rate, and documented decisions where intelligence was a stated input. Retiring a source that produces nothing is a success.'
 ---
 
-Ask a security team what their threat intelligence program produces and you will usually get an answer about inputs: how many feeds they subscribe to, how many indicators land in the platform each day, how many vendor portals they have access to. Ask what decision changed last quarter because of intelligence, and the room goes quiet.
+Ask a security team what their threat intelligence program produces, and you will usually get an answer about inputs. They describe how many feeds they subscribe to, how many indicators land in the platform each day, and how many vendor portals they can access. Ask what decision changed last quarter because of intelligence, and the room goes quiet.
 
 That gap is the defining failure of the discipline as practiced. A program that ingests millions of indicators, deduplicates them, and pushes them into a blocklist has automated a data movement problem. It has not produced intelligence. Intelligence is information that has been evaluated against a specific question someone is going to act on, delivered to that person in time to act, in a form they can act with. Everything else is inventory.
 
-The pathology is consistent across organizations of every size. Feeds are purchased before requirements are written. Indicators arrive without context — no campaign, no confidence, no expiry, no indication of whether the address was a compromised legitimate host or dedicated attacker infrastructure. Analysts spend their time maintaining the pipeline rather than analyzing anything. The SOC learns to ignore intel-sourced alerts because they are mostly false positives against stale data. And nobody can answer whether the six-figure feed subscription is worth renewing.
+The pathology is consistent across organizations of every size. Feeds are purchased before requirements are written. Indicators arrive without context — no campaign, no confidence, no expiry, no indication of whether the address was a compromised legitimate host or dedicated attacker infrastructure. Analysts spend their time maintaining the pipeline rather than analyzing anything. The [SOC](/articles/building-a-security-operations-center/) learns to ignore intel-sourced alerts because they are mostly false positives against stale data. And nobody can answer whether the six-figure feed subscription is worth renewing.
 
-This is what a program that works looks like instead: a small set of standing questions, a lifecycle that answers them, three distinct product types for three distinct audiences, priorities governed by how much pain a detection actually causes an adversary, and a measurement model that survives a budget conversation.
+A program that works looks different. It has a small set of standing questions and a lifecycle that answers them. It produces three distinct product types for three distinct audiences. Its priorities follow how much pain a detection actually causes an adversary, and its measurement model survives a budget conversation.
 
 ## The Failure Mode: Feeds Without Questions
 
 The root cause of most failed programs is sequencing. The team buys capability, then looks for a use for it. Working programs start with intelligence requirements — a written, prioritized list of questions the organization needs answered.
 
-A useful requirement is specific, decision-linked, and bounded. "Which ransomware operations are actively targeting regional healthcare providers, and what initial access vectors do they use" is a requirement, because the answer changes patching priority and detection coverage. "Tell us about the threat environment" is not.
+A useful requirement is specific, decision-linked, and bounded. "Which [ransomware](/articles/ransomware-attack-lifecycle-explained/) operations are actively targeting regional healthcare providers, and what initial access vectors do they use" is a requirement, because the answer changes patching priority and detection coverage. "Tell us about the threat environment" is not.
 
 Requirements should be derived from the business, not from the news cycle. What does the organization have that is worth stealing. Which third parties can reach production systems. Which regulatory regimes create disclosure exposure. What did the last three incidents have in common. Where is coverage thinnest according to your own detection gap analysis. Ten to fifteen prioritized requirements, reviewed quarterly with the people who own the decisions, will do more for a program than any feed purchase.
 
-The second failure is treating indicators as a product rather than as a byproduct. An IP address with no context is nearly worthless. The same IP address annotated with what was hosted there, which campaign used it, when it was first and last observed, whether it is dedicated infrastructure or a compromised host, and what confidence the source assigns, is actionable — because a defender can decide whether to block it, alert on it, or hunt for historical contact with it.
+The second failure is treating indicators as a product rather than as a byproduct. An IP address with no context is nearly worthless. Now annotate the same IP address with what was hosted there, which campaign used it, and when it was first and last observed. Add whether it is dedicated infrastructure or a compromised host, and what confidence the source assigns. That version is actionable, because a defender can decide whether to block it, alert on it, or hunt for historical contact with it.
 
 > If an indicator arrives without context, provenance, confidence, and an expiry, it is not intelligence. It is a string that will eventually generate a false positive.
 
@@ -49,7 +50,7 @@ The classic five-phase lifecycle — direction, collection, processing, analysis
 
 **Direction** produces the written requirements described above, with named stakeholders and a review cadence. Without this phase everything downstream is unfalsifiable.
 
-**Collection** maps sources to requirements. The important discipline here is coverage analysis: for each requirement, which sources can plausibly answer it. Most organizations discover they have five sources covering one requirement and zero covering four others. Internal telemetry is a collection source and usually the most valuable one — your own incident history, your own honeypot and canary data, your own phishing reports describe the threats that actually reach you.
+**Collection** maps sources to requirements. The important discipline here is coverage analysis: for each requirement, which sources can plausibly answer it. Most organizations discover they have five sources covering one requirement and zero covering four others. Internal telemetry is a collection source and usually the most valuable one — your own incident history, your own honeypot and canary data, your own [phishing](/articles/secure-authentication-beyond-passwords/) reports describe the threats that actually reach you.
 
 **Processing** is normalization, deduplication, enrichment, and translation. It is unglamorous and it is where most analyst time goes if it is not automated. Automate it.
 
@@ -65,7 +66,7 @@ Conflating these three is why executives receive hash lists and SOC analysts rec
 
 **Strategic intelligence** serves executives and risk owners. It answers who is likely to target us and why, how that is changing, and what that implies for investment. The time horizon is quarters to years. It is written in business language, contains almost no technical indicators, and its output is budget and priority decisions. Longevity is high; a strategic assessment stays relevant for months.
 
-**Operational intelligence** serves detection engineers, threat hunters, and incident responders. It describes campaigns and adversary tradecraft — how a particular intrusion set gains access, what tooling they favor, what their lateral movement looks like, mapped to MITRE ATT&CK techniques. The time horizon is weeks to months. Its output is detection content, hunt hypotheses, and control changes. This is the highest-value tier for most organizations and the most commonly under-produced.
+**Operational intelligence** serves detection engineers, threat hunters, and incident responders. It describes campaigns and adversary tradecraft — how a particular intrusion set gains access, what tooling they favor, what their [lateral movement](/articles/network-segmentation-practical-guide/) looks like, mapped to MITRE ATT&CK techniques. The time horizon is weeks to months. Its output is detection content, hunt hypotheses, and control changes. This is the highest-value tier for most organizations and the most commonly under-produced.
 
 **Tactical intelligence** serves automated systems and tier-one analysts. It is indicators: hashes, addresses, domains, URLs, and the enrichment that makes them usable. The time horizon is hours to weeks. Its output is blocks, alerts, and retrospective sweeps. It is the easiest tier to buy and the least differentiating.
 
@@ -90,7 +91,7 @@ This also reframes the value of a feed. A feed that delivers a million hashes is
 
 ## Operationalizing Intel Into Detections
 
-The handoff between intelligence and detection engineering is where most programs break structurally, usually because the two functions do not share a workflow.
+The handoff between intelligence and [detection engineering](/articles/siem-log-management-best-practices/) is where most programs break structurally, usually because the two functions do not share a workflow.
 
 The pattern that works is treating detection content as the primary intelligence deliverable and versioning it like code. An operational intel product should not end with a paragraph of recommendations; it should end with candidate detection logic, a hunt query, and an explicit statement of what coverage gap it closes.
 
@@ -202,3 +203,11 @@ Small teams should scale the ambition rather than skip the structure. A one-pers
 - Use the Pyramid of Pain to allocate effort: automate hashes, addresses, and domains entirely; spend human analysis on artifacts, tools, and TTPs, because those impose real cost on adversaries.
 - Make detection content the primary deliverable, with intelligence provenance embedded in rule metadata so responders inherit the reasoning along with the alert.
 - Measure outcomes — coverage change, time to coverage, retrospective hit rate, and documented decisions — not feeds subscribed or reports published. Retiring a source that produces nothing is a success, not a failure.
+
+## Further reading
+
+Official guidance from the standards bodies and vendors behind this topic:
+
+- [NIST SP 800-150: Guide to Cyber Threat Information Sharing](https://csrc.nist.gov/pubs/sp/800/150/final)
+- [MITRE ATT&CK](https://attack.mitre.org/)
+- [CISA cyber threats and advisories](https://www.cisa.gov/topics/cyber-threats-and-advisories)

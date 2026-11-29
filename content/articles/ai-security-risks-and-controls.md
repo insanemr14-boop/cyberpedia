@@ -10,6 +10,7 @@ category: 'ai-security'
 type: 'news'
 tags: ['prompt-injection', 'llm-security', 'owasp-llm-top-10', 'agentic-systems', 'threat-modeling']
 publishDate: 2026-08-01
+updatedDate: 2026-11-29
 featured: true
 draft: false
 faq:
@@ -23,7 +24,7 @@ faq:
     answer: 'No. A system prompt is not a confidentiality boundary, and its contents should be assumed recoverable. Keep credentials, internal URLs, and business rules with security significance out of it entirely. This maps to LLM07 System Prompt Leakage in the OWASP Top 10 for LLM Applications, where the residual risk stays low only if the rule is followed consistently.'
 ---
 
-Security teams reviewing their first LLM feature usually arrive with the wrong mental model. They look for injection in the SQL sense — untrusted input reaching an interpreter — and reach for the familiar answer of parameterisation. That answer does not exist here. A language model has no separation between instructions and data. Everything in the context window is the same kind of thing, and the model decides what to treat as a command based on plausibility rather than provenance.
+Security teams reviewing their first LLM feature usually arrive with the wrong mental model. They look for [injection](/articles/owasp-top-10-explained/) in the SQL sense — untrusted input reaching an interpreter — and reach for the familiar answer of parameterisation. That answer does not exist here. A language model has no separation between instructions and data. Everything in the context window is the same kind of thing, and the model decides what to treat as a command based on plausibility rather than provenance.
 
 This is not an implementation defect that will be patched. It is a property of how these systems work, and it means prompt injection sits in a different category from the vulnerability classes security teams are used to closing. There is no equivalent of prepared statements. There is mitigation, layered and partial, and architecture that limits what a successful injection can reach.
 
@@ -35,11 +36,11 @@ Direct injection is a user typing adversarial instructions into a prompt. It mat
 
 Direct injection is the tractable half of the problem. The user already has some legitimate access, the blast radius is bounded by their own authorisation, and the mitigation is straightforward in principle — do not let the model's output authorise anything the user could not authorise directly.
 
-Indirect injection is the serious one. Here the adversarial instructions arrive inside content the model retrieves and processes as data: a web page it browses, a document in a RAG index, an email in a mailbox it summarises, a code comment in a repository it reads, an issue description in a ticketing system. The user is not the attacker. The user is the victim, and the model is acting with the user's privileges against the attacker's instructions.
+Indirect injection is the serious one. Here the adversarial instructions arrive inside content the model retrieves and processes as data. It might be a web page it browses, a document in a RAG index or an email in a mailbox it summarises. It might equally be a code comment in a repository it reads, or an issue description in a ticketing system. The user is not the attacker. The user is the victim, and the model is acting with the user's privileges against the attacker's instructions.
 
 > Indirect prompt injection turns every piece of content your model reads into an untrusted control channel. If the model can act, then whoever can influence its inputs can act too, at the model's privilege level.
 
-The delivery paths are unglamorous and well understood: hidden text in HTML, instructions inside document metadata, text embedded in images processed by a multimodal model, poisoned entries in a vector database, README files and dependency descriptions in a codebase an assistant is reading. None of this requires sophistication. It requires only that some attacker-influenced content reaches the context window.
+The delivery paths are unglamorous and well understood. They include hidden text in HTML, instructions inside document metadata, and text embedded in images processed by a multimodal model. They also include poisoned entries in a vector database, and README files or dependency descriptions in a codebase an assistant is reading. None of this requires sophistication. It requires only that some attacker-influenced content reaches the context window.
 
 AI-assisted development inherits all of it. A coding assistant that reads issues, pull request comments, and third-party documentation is consuming content from people who are not your developers. If that assistant can also run commands, edit files, or open pull requests, the path from a poisoned issue description to executed code is short.
 
@@ -49,7 +50,7 @@ An LLM that only produces text has a bounded failure mode: it says something wro
 
 Ask three questions about any agentic deployment. What can the agent read, what can it write or execute, and whose authority does it act under. The third is where most designs go wrong: agents are commonly given a service account with broad, static permissions because that was expedient, which means every user of the agent effectively inherits that account's authority.
 
-Chained tool use compounds it. An agent that reads a document, searches a knowledge base, and sends an email has an exfiltration path built into its normal operation — injected instructions in the document, sensitive content pulled from the knowledge base, delivery via the email tool. Each capability is defensible alone. The combination is a data loss channel that no individual review would have flagged.
+Chained tool use compounds it. An agent that reads a document, searches a knowledge base and sends an email has an exfiltration path built into its normal operation. The document carries injected instructions, the knowledge base supplies sensitive content, and the email tool delivers it. Each capability is defensible alone. The combination is a data loss channel that no individual review would have flagged.
 
 The pattern generalises. Any agent combining a content-ingestion capability, a sensitive-data-access capability, and an outbound capability can be driven to exfiltrate. Treat that triad as an architectural review trigger.
 
@@ -73,7 +74,7 @@ The serialisation format is the immediate concern. Python pickle-based formats �
 
 Beyond deserialisation are the harder problems. Training data poisoning can implant behaviour that only activates on a specific trigger and is not detectable by ordinary evaluation. Fine-tuned derivatives inherit whatever was in the base model. Typosquatted model repositories mirror the package ecosystem attacks that came before. Adapter weights and LoRA layers get pulled in with even less scrutiny than base models.
 
-The controls are the familiar supply chain ones, applied to a new artefact type: pin versions and hashes rather than tracking a moving tag, mirror approved models internally rather than pulling from public hubs at runtime, record model provenance in your SBOM process, and scan artefacts before they enter the internal registry.
+The controls are the familiar [supply chain](/articles/devsecops-shifting-security-left/) ones, applied to a new artefact type. Pin versions and hashes rather than tracking a moving tag, and mirror approved models internally rather than pulling from public hubs at runtime. Record model provenance in your SBOM process, and scan artefacts before they enter the internal registry.
 
 ## Mapping to the OWASP Top 10 for LLM Applications
 
@@ -155,7 +156,7 @@ Note the `denied_by_default` block. Outbound capability is what converts a data 
 
 Filtering is worth deploying and worth being honest about. Classifier-based injection detection catches known patterns and raises the effort required; it does not stop a determined attacker, and any design that treats it as the primary control is fragile.
 
-Input-side, the useful work is structural rather than semantic: mark retrieved content with clear provenance and trust tier, strip active content and hidden text from ingested documents, normalise unicode to defeat homoglyph and zero-width tricks, and constrain the size and format of what enters the context.
+On the input side, the useful work is structural rather than semantic. Mark retrieved content with clear provenance and a trust tier, and strip active content and hidden text from ingested documents. Normalise unicode to defeat homoglyph and zero-width tricks, and limit the size and format of what enters the context.
 
 Output-side, the rules are firmer. Validate output against an expected schema before it is used programmatically. Encode contextually before rendering. Never pass model output to a shell, an eval, a query builder, or a file path without the same validation you would apply to a form field from an anonymous internet user. Scan outbound content for secrets and classified data before it leaves the system.
 
@@ -191,7 +192,7 @@ AI systems need their own telemetry, and most deployments log almost nothing use
 }
 ```
 
-With that structure in place, useful detections become writable: tool invocations following a suspicious classifier verdict, agents reaching a distinct set of tools compared to their historical baseline, retrieval from sources never previously seen in a given workflow, approval latency short enough to indicate rubber-stamping, and sudden increases in tool calls per session.
+With that structure in place, useful detections become possible to write. Watch for tool calls that follow a suspicious classifier verdict, and agents reaching tools outside their historical baseline. Flag retrieval from sources never seen before in a given workflow, approvals fast enough to suggest rubber-stamping, and sudden jumps in tool calls per session.
 
 Red teaming should be continuous rather than a pre-launch event. Model versions change behaviour, prompt templates get edited, and new tools get added — each of those invalidates prior testing. Maintain an injection test corpus and run it in CI against every change to prompts, tools, or model versions.
 
@@ -204,3 +205,16 @@ Red teaming should be continuous rather than a pre-launch event. Model versions 
 - Handle model output as untrusted input: schema validation, contextual encoding, and never passing it to a shell, query, or eval unvalidated. LLM05 produces ordinary, fully solvable injection bugs.
 - Log tool calls, acting identity, context provenance, and trust tiers; without that telemetry there is no post-incident reconstruction and no baseline for anomaly detection.
 - Place human gates at irreversible and high-value actions, give the reviewer the underlying evidence rather than a model-written summary, and keep gates few enough to avoid approval fatigue.
+
+## Related guides
+
+- [Zero Trust Architecture: What NIST SP 800-207 Actually Requires](/articles/zero-trust-architecture-implementation/): Scoping what an AI agent is allowed to reach.
+- [SIEM Done Properly: Log Management That Earns Its Cost](/articles/siem-log-management-best-practices/): Logging and monitoring LLM and agent activity.
+
+## Further reading
+
+Official guidance from the standards bodies and vendors behind this topic:
+
+- [OWASP Top 10 for LLM Applications](https://genai.owasp.org/llm-top-10/)
+- [NIST AI Risk Management Framework](https://www.nist.gov/itl/ai-risk-management-framework)
+- [MITRE ATLAS](https://atlas.mitre.org/)

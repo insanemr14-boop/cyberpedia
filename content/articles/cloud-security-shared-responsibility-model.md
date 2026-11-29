@@ -10,6 +10,7 @@ category: 'cloud-security'
 type: 'analysis'
 tags: ['shared-responsibility', 'aws', 'azure', 'gcp', 'iam', 'misconfiguration']
 publishDate: 2026-07-25
+updatedDate: 2026-11-29
 featured: true
 draft: false
 faq:
@@ -33,7 +34,7 @@ This article walks the boundary precisely. Where provider duty stops for IaaS, P
 
 Strip away the shading and the model reduces to one durable principle: the provider is responsible for the security **of** the cloud, and the customer is responsible for security **in** the cloud. The provider owns physical facilities, hardware, the hypervisor, the host operating system, the network fabric between regions, and the availability of the managed service control planes. That is a genuinely large surface, and providers are demonstrably good at it.
 
-What the customer owns is everything that expresses intent. Configuration is intent. Identity is intent. Data classification, network segmentation, encryption key policy, retention, and access grants are all intent. A cloud provider cannot know whether a public S3 bucket is a misconfiguration or a static website, whether a wildcard IAM role is negligence or a deliberate break-glass path, or whether an unencrypted volume holds test fixtures or medical records.
+What the customer owns is everything that expresses intent. Configuration is intent. Identity is intent. Data classification, [network segmentation](/articles/network-segmentation-practical-guide/), encryption key policy, retention, and access grants are all intent. A cloud provider cannot know whether a public S3 bucket is a misconfiguration or a static website, whether a wildcard IAM role is negligence or a deliberate break-glass path, or whether an unencrypted volume holds test fixtures or medical records.
 
 > The provider guarantees that your configuration is applied faithfully. It makes no guarantee that your configuration is correct. Every control that requires a human decision is, by construction, yours.
 
@@ -55,11 +56,11 @@ The third is network posture. Security groups, NSGs and VPC firewall rules defau
 
 Platform services are where the model gets genuinely confusing, because the boundary moves per service and the provider does not push a notification when it does.
 
-Take a managed relational database. The provider runs the host, the storage layer, backups, failover and the engine binaries. You still own the parameter group, whether the instance is reachable from the internet, whether encryption at rest is enabled at creation time (it usually cannot be toggled afterward without a snapshot restore), which database users exist, what privileges they hold, and whether TLS is enforced on connections.
+Take a managed relational database. The provider runs the host, the storage layer, backups, failover and the engine binaries. You still own the parameter group and whether the instance is reachable from the internet. You own whether encryption at rest is enabled at creation time, which usually cannot be switched on later without a snapshot restore. You also own which database users exist, what privileges they hold, and whether TLS is enforced on connections.
 
 Serverless compute narrows it further but never to zero. The provider patches the execution environment; you choose the runtime version, and when that runtime reaches end of support you are the one who must migrate. Your function's dependency tree is entirely yours. So is the execution role, which is where most serverless privilege escalation begins — a function that needs to read one queue but was granted a managed policy covering an entire service.
 
-Container platforms are the sharpest example. On a managed Kubernetes service the provider runs and patches the control plane and etcd. You own node pools, the container images, RBAC bindings, network policy, admission control, and secrets handling. The control plane being managed does very little to make the cluster secure.
+Container platforms are the sharpest example. On a managed [Kubernetes](/articles/kubernetes-security-hardening-guide/) service the provider runs and patches the control plane and etcd. You own node pools, the container images, RBAC bindings, network policy, admission control, and secrets handling. The control plane being managed does very little to make the cluster secure.
 
 | Layer | IaaS (EC2, Azure VM, GCE) | PaaS (RDS, App Service, Cloud Run) | SaaS (Microsoft 365, Salesforce) |
 |---|---|---|---|
@@ -77,7 +78,7 @@ The pattern is unmistakable. Four rows never change colour regardless of service
 
 ## SaaS: Identity, Data and Configuration Are Still Yours
 
-Teams assume SaaS removes them from the equation. It removes them from patching, not from security. When an attacker compromises a SaaS tenant, the path is almost never a flaw in the vendor's code. It is a user without phishing-resistant MFA, an OAuth application granted broad delegated scopes by a user who clicked through a consent prompt, a legacy authentication protocol left enabled, or a file-sharing default that creates links accessible to anyone with the URL.
+Teams assume SaaS removes them from the equation. It removes them from patching, not from security. When an attacker compromises a SaaS tenant, the path is almost never a flaw in the vendor's code. It is a user without [phishing-resistant MFA](/articles/secure-authentication-beyond-passwords/), or an OAuth application granted broad delegated scopes by a user who clicked through a consent prompt. It is a legacy authentication protocol left enabled, or a file-sharing default that creates links anyone with the URL can open.
 
 The controls that matter in SaaS are conditional access policies, admin consent workflows for third-party applications, external sharing defaults, session lifetime, audit log retention, and API token governance. None of those are set for you at a sensible baseline; they ship permissive so that onboarding is frictionless.
 
@@ -99,9 +100,9 @@ The three providers describe the same model, but their defaults and enforcement 
 
 **Unpatched images and stale runtimes.** Both the AMI problem described above and its serverless twin: functions pinned to runtimes that stopped receiving security updates. Track image age and runtime end-of-support dates as inventory attributes with alerting thresholds.
 
-**Logging gaps.** The three questions to ask of any account: are control plane logs enabled in every region including ones you do not use, are data plane logs enabled for the resources that hold sensitive data, and is the log destination outside the blast radius of the account being logged. Most environments fail at least one. Attackers routinely disable logging as an early action, which is why log destination isolation and integrity validation matter more than log volume.
+**Logging gaps.** Ask three questions of any account. Are control plane logs enabled in every region, including ones you do not use? Are data plane logs enabled for the resources that hold sensitive data? Is the log destination outside the blast radius of the account being logged? Most environments fail at least one. Attackers routinely disable logging as an early action, which is why log destination isolation and integrity validation matter more than log volume.
 
-**Encryption key ownership confusion.** Provider-managed encryption at rest is the default nearly everywhere and it is genuinely good. It does not, however, give you the ability to revoke access cryptographically or to prove key custody to an auditor. If your threat model or compliance regime requires either, you need customer-managed keys with an explicit key policy — and you need to test that a key disable actually renders the data inaccessible before you claim it in a control narrative.
+**Encryption key ownership confusion.** Provider-managed encryption at rest is the default nearly everywhere and it is genuinely good. It does not, however, give you the ability to revoke access cryptographically or to prove key custody to an auditor. If your threat model or compliance regime requires either, you need customer-managed keys with an explicit key policy. You also need to test that disabling a key really makes the data inaccessible before you claim it in a control narrative.
 
 ## A Concrete Audit Checklist
 
@@ -182,7 +183,7 @@ Detection tells you what broke. Prevention stops it recurring. A bucket policy t
 }
 ```
 
-Beyond individual resources, the checklist items worth institutionalising are: organisation-level guardrails that cannot be overridden by a project owner, a single log archive account with write-once retention, mandatory tagging that lets you attribute every resource to an owning team, and quarterly access reviews for anything holding administrative or data-plane read permissions on production.
+Beyond individual resources, a few checklist items are worth making permanent. Set organisation-level guardrails that a project owner cannot override, and keep a single log archive account with write-once retention. Require tagging that ties every resource to an owning team. Run quarterly access reviews for anything with administrative or data-plane read permissions on production.
 
 ### From Checklist to Continuous Control
 
@@ -200,3 +201,11 @@ None of this removes responsibility. It just makes the responsibility legible, t
 - The recurring gaps are storage exposure beyond buckets, IAM sprawl measured as granted-versus-used permissions, stale images and runtimes, incomplete logging, and unclear key ownership.
 - Prevent with organisation-scoped policy-as-code, not with detection alone. Guardrails an engineer cannot override are worth more than any dashboard.
 - Ship control plane and data access logs to an isolated account with write-once retention. Logs inside the blast radius of the account they describe are not evidence.
+
+## Further reading
+
+Official guidance from the standards bodies and vendors behind this topic:
+
+- [AWS Shared Responsibility Model](https://aws.amazon.com/compliance/shared-responsibility-model/)
+- [Microsoft Azure: Shared responsibility in the cloud](https://learn.microsoft.com/en-us/azure/security/fundamentals/shared-responsibility)
+- [NIST Cybersecurity Framework](https://www.nist.gov/cyberframework)

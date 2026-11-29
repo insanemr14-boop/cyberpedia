@@ -10,6 +10,7 @@ category: 'ransomware'
 type: 'news'
 tags: ['kill-chain', 'double-extortion', 'initial-access-brokers', 'lateral-movement', 'incident-response']
 publishDate: 2026-07-28
+updatedDate: 2026-11-29
 featured: true
 draft: false
 faq:
@@ -23,9 +24,9 @@ faq:
     answer: 'Three dominate real intrusions: exploitation of internet-facing edge devices such as VPN concentrators and file transfer appliances, valid stolen credentials used against remote access lacking phishing-resistant MFA, and phishing or help-desk social engineering that resets MFA enrolment. Breaking the chain here is mostly asset inventory and patch cadence work rather than detection engineering.'
 ---
 
-Encryption is the last thing that happens. By the time ransom notes land on desktops and file shares stop resolving, the operator has usually been resident in the environment for days or weeks, has already read the cyber insurance policy, has already copied the finance department's file share to a cloud storage bucket, and has already deleted the backups. The encryption event is not the attack. It is the invoice.
+Encryption is the last thing that happens. By the time ransom notes land on desktops and file shares stop resolving, the operator has usually been inside the environment for days or weeks. They have already read the cyber insurance policy and copied the finance department's file share to a cloud storage bucket. They have already deleted the backups. The encryption event is not the attack. It is the invoice.
 
-That distinction matters because it determines where defensive budget should go. Every stage before encryption is noisy, slow, and heavily dependent on legitimate administrative tooling that generates telemetry. The encryption stage is fast, automated, and effectively undetectable in time to matter — a modern locker can process a mid-size file server faster than a SOC analyst can triage the first alert. Organizations that plan exclusively for "the ransomware event" are planning for the one phase of the operation where they have no leverage left.
+That distinction matters because it determines where defensive budget should go. Every stage before encryption is noisy, slow, and heavily dependent on legitimate administrative tooling that generates telemetry. The encryption stage is fast, automated, and effectively undetectable in time to matter — a modern locker can process a mid-size file server faster than a [SOC](/articles/building-a-security-operations-center/) analyst can triage the first alert. Organizations that plan exclusively for "the ransomware event" are planning for the one phase of the operation where they have no leverage left.
 
 This is a walk through the full lifecycle: reconnaissance, initial access, execution and escalation, discovery, lateral movement, exfiltration, deployment, and extortion. At each stage the relevant question is not "what technique did they use" but "what did that technique force them to touch, and did we have eyes on it."
 
@@ -35,7 +36,7 @@ The single most useful mental model shift is to stop thinking of ransomware as m
 
 A ransomware-as-a-service (RaaS) ecosystem typically separates at least three roles. Developers build and maintain the encryptor, the key management infrastructure, and the leak site. Affiliates conduct the intrusion — they are the humans on the keyboard doing discovery and lateral movement. Initial access brokers (IABs) sell footholds: valid VPN credentials, exposed RDP, a webshell on an unpatched edge appliance. Negotiators, bulletproof hosting providers, and money laundering services fill in the rest.
 
-The operational consequence is that the intrusion tradecraft and the payload are decoupled. Two intrusions delivering the same encryptor may look nothing alike, because different affiliates work differently. Conversely, one affiliate's tradecraft stays remarkably consistent across the different RaaS brands they work with. This is why detection engineering anchored on payload hashes ages out in hours, while detection anchored on affiliate behavior — the specific sequence of discovery commands, the preferred remote access tool, the way they stage archives — stays useful for months.
+The operational consequence is that the intrusion tradecraft and the payload are decoupled. Two intrusions delivering the same encryptor may look nothing alike, because different affiliates work differently. Conversely, one affiliate's tradecraft stays remarkably consistent across the different RaaS brands they work with. This is why detection engineering built on payload hashes goes stale in hours. Detection built on affiliate behavior stays useful for months: the specific sequence of discovery commands, the preferred remote access tool, and the way they stage archives.
 
 > Signature-based defense catches the encryptor. Behavior-based defense catches the operator. Only one of those is still useful at 3 a.m. on the day of the attack.
 
@@ -45,11 +46,11 @@ Initial access is where the attack is cheapest to stop and where most organizati
 
 **Exploitation of internet-facing services (T1190).** Edge devices are the highest-value target class in the ecosystem: VPN concentrators, secure file transfer appliances, firewalls, and management gateways. They are internet-reachable by design, frequently run vendor-proprietary operating systems that EDR does not support, and often sit outside the patch cycle that governs servers. Brokers scan for known vulnerable versions within hours of a proof of concept becoming public.
 
-**Valid accounts and external remote services (T1078, T1133).** Credentials harvested by infostealer malware from unmanaged and personal devices end up in bulk marketplaces. If the credential works against a VPN or a remote desktop gateway without phishing-resistant MFA, the broker has a sellable asset. This vector produces no exploit, no malware, and no anomalous binary — just a successful authentication from an unusual location.
+**Valid accounts and external remote services (T1078, T1133).** Credentials harvested by infostealer malware from unmanaged and personal devices end up in bulk marketplaces. If the credential works against a VPN or a remote desktop gateway without [phishing-resistant MFA](/articles/secure-authentication-beyond-passwords/), the broker has a sellable asset. This vector produces no exploit, no malware, and no anomalous binary — just a successful authentication from an unusual location.
 
 **Phishing and malicious delivery (T1566).** Still present, but the payload has shifted. Loaders delivered via container files, malicious archives, search-engine-poisoned fake software installers, and increasingly via help-desk social engineering that resets MFA enrollment for an "employee" who lost their phone.
 
-Breaking the chain here is mostly an asset management problem, not a detection problem. You need an accurate inventory of what you expose to the internet, a patch SLA for edge devices measured in days rather than quarters, phishing-resistant MFA on every external entry point, and a documented identity-verification procedure for help-desk credential and MFA resets that cannot be defeated by a confident caller.
+Breaking the chain here is mostly an asset management problem, not a detection problem. You need an accurate inventory of what you expose to the internet, and a patch SLA for edge devices measured in days rather than quarters. Put phishing-resistant MFA on every external entry point. Give the help desk a documented identity-verification procedure for credential and MFA resets that a confident caller cannot talk their way past.
 
 ## Foothold to Domain: Execution, Persistence, Escalation
 
@@ -57,9 +58,9 @@ Once inside, the affiliate's first priority is durable access that survives a re
 
 Persistence is usually mundane: scheduled tasks (T1053.005), new or hijacked Windows services (T1543.003), run keys, and — increasingly common — installing legitimate commercial remote monitoring and management (RMM) software (T1219). Tools such as remote support agents are signed, expected in many enterprises, and communicate over TLS to vendor infrastructure. An RMM agent installed on a domain controller at 2 a.m. by an account that has never installed software is one of the highest-fidelity ransomware precursor signals available, and it requires no advanced tooling to detect.
 
-Privilege escalation typically goes after credentials rather than kernel bugs. Credential dumping from LSASS (T1003.001), extraction of the NTDS.dit database from a domain controller (T1003.003), Kerberoasting service accounts with weak passwords (T1558.003), and harvesting credentials cached in scripts, share drives, and password manager exports. Defenders should assume that any local administrator credential reused across workstations is equivalent to a domain admin credential in practice.
+Privilege escalation typically goes after credentials rather than kernel bugs. Credential dumping from LSASS (T1003.001), extraction of the NTDS.dit database from a domain controller (T1003.003), Kerberoasting service accounts with weak passwords (T1558.003), and harvesting credentials cached in scripts, share drives, and [password manager](/articles/password-managers-enterprise-guide/) exports. Defenders should assume that any local administrator credential reused across workstations is equivalent to a domain admin credential in practice.
 
-Before escalation completes, most operators attempt to blind the defenders (T1562.001): adding exclusion paths to the endpoint agent, stopping security services, uninstalling the EDR via its own management console using stolen admin credentials, or loading a vulnerable signed driver to terminate protected processes. Tamper protection on the endpoint agent, and alerting on agent health changes from a system outside the endpoint agent's own console, are non-negotiable controls.
+Before escalation completes, most operators try to blind the defenders (T1562.001). They add exclusion paths to the endpoint agent and stop security services. Some uninstall the EDR through its own management console with stolen admin credentials, or load a vulnerable signed driver to terminate protected processes. Tamper protection on the endpoint agent, and alerting on agent health changes from a system outside the endpoint agent's own console, are non-negotiable controls.
 
 ```text
 # Telemetry patterns worth alerting on, not commands to run.
@@ -115,7 +116,7 @@ tags:
   - attack.t1021.002
 ```
 
-Breaking the chain at this stage requires network and identity segmentation that makes the movement impossible rather than merely visible. Tiered administration so that workstation admin credentials cannot authenticate to servers. Blocking workstation-to-workstation SMB and RDP entirely, which almost no business process actually requires. Unique local administrator passwords per host. Removing standing domain admin membership in favor of time-bound elevation.
+Breaking the chain at this stage requires network and identity [segmentation](/articles/network-segmentation-practical-guide/) that makes the movement impossible rather than merely visible. Tiered administration so that workstation admin credentials cannot authenticate to servers. Blocking workstation-to-workstation SMB and RDP entirely, which almost no business process actually requires. Unique local administrator passwords per host. Removing standing domain admin membership in favor of time-bound elevation.
 
 ## Exfiltration Before Encryption
 
@@ -129,7 +130,7 @@ Egress filtering is the underused control here. Servers rarely need arbitrary ou
 
 ## Deployment, Impact, and the Extortion Phase
 
-Deployment is deliberately fast and simultaneous. The operator wants encryption to complete everywhere before anyone can respond, so the payload is pushed through whatever mass-distribution mechanism the environment already provides: Group Policy, the software deployment tool, the RMM platform, or a script that copies the binary to admin shares across a host list built during discovery.
+Deployment is deliberately fast and simultaneous. The operator wants encryption to finish everywhere before anyone can respond. So the payload goes out through whatever mass-distribution mechanism the environment already provides: Group Policy, the software deployment tool, the RMM platform, or a script that copies the binary to admin shares across a host list built during discovery.
 
 Immediately before or during encryption, the operation destroys recovery options (T1490): deleting volume shadow copies, clearing backup catalogs, disabling boot recovery, and — critically — attacking the backup infrastructure itself. Backup servers are targeted specifically because a victim with intact, isolated backups negotiates from a far stronger position. Hypervisor hosts are targeted for the same reason: encrypting virtual machine datastores at the ESXi layer takes out dozens of servers with one action.
 
@@ -166,3 +167,11 @@ The final control worth naming explicitly is the restore test. A backup that has
 - Exfiltration before encryption means backups alone no longer neutralize the threat. Egress restrictions and bulk-transfer monitoring are now core ransomware controls, not data protection niceties.
 - Backup infrastructure and hypervisor management planes are primary targets. Immutable, credential-isolated backups with tested restore times are the difference between an outage and an extinction event.
 - Extortion response is a business decision. Payment authority, sanctions exposure, notification obligations, and counsel engagement should be settled in a tabletop exercise, not during an incident.
+
+## Further reading
+
+Official guidance from the standards bodies and vendors behind this topic:
+
+- [CISA #StopRansomware](https://www.cisa.gov/stopransomware)
+- [MITRE ATT&CK](https://attack.mitre.org/)
+- [NIST SP 800-61 Rev. 3: Incident Response Recommendations](https://csrc.nist.gov/pubs/sp/800/61/r3/final)

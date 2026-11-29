@@ -10,6 +10,7 @@ category: 'devsecops'
 type: 'guide'
 tags: ['ci-cd', 'sast', 'sca', 'secret-scanning', 'supply-chain', 'shift-left']
 publishDate: 2026-07-10
+updatedDate: 2026-11-29
 featured: false
 draft: false
 faq:
@@ -75,9 +76,9 @@ This is the contested stage. Everything wants to live here and not everything sh
 
 **SAST** belongs here, but scoped to changed files by default and to high-confidence rule sets only. Running a full-repository deep taint analysis on every pull request is how you get nineteen-minute builds. Run the incremental, diff-aware mode in PR CI and reserve the full scan for a nightly or weekly job whose findings go to a backlog rather than a merge gate.
 
-**Software composition analysis** belongs here and needs the most careful gate design. The naive policy — fail on any high or critical CVE in any dependency — is unworkable, because a large fraction of reported vulnerabilities are in code paths your application never reaches, and many have no fix available at the time of the alert. The two filters that make SCA gates tolerable are *reachability* and *fixability*. Fail the build when a vulnerability is both fixable and in a directly imported package; report everything else without blocking.
+**Software composition analysis** belongs here and needs the most careful gate design. The naive policy is to fail on any high or critical CVE in any dependency. It is unworkable, because a large fraction of reported vulnerabilities sit in code paths your application never reaches. Many also have no fix available when the alert fires. The two filters that make SCA gates tolerable are *reachability* and *fixability*. Fail the build when a vulnerability is both fixable and in a directly imported package; report everything else without blocking.
 
-**IaC scanning** belongs here and should block on a small, curated rule set: public network exposure, missing encryption, wildcard IAM, disabled logging. Terraform, CloudFormation and Kubernetes manifests are declarative, so findings are precise and remediation is usually a single attribute. Resist enabling the full default policy pack, which will flag hundreds of stylistic and low-severity items on first run.
+**IaC scanning** belongs here and should block on a small, curated rule set: public network exposure, missing encryption, wildcard IAM, disabled logging. Terraform, CloudFormation and [Kubernetes](/articles/kubernetes-security-hardening-guide/) manifests are declarative, so findings are precise and remediation is usually a single attribute. Resist enabling the full default policy pack, which will flag hundreds of stylistic and low-severity items on first run.
 
 **DAST** does not belong here. It needs a deployed, reachable application and it is slow. Its home is a post-deploy job against a staging environment.
 
@@ -195,3 +196,17 @@ The organisational pattern that works is embedding: a named security contact per
 - Sign and attest artifacts by digest, never by tag, and enforce verification at the deployment boundary or the signatures mean nothing.
 - Treat false-positive rate and bypass frequency as first-class metrics. A rule with a high suppression rate is a broken rule, not a discipline problem.
 - Keep pull request CI under ten minutes. Slow pipelines produce big batches, and big batches get reviewed badly.
+
+## Related guides
+
+- [The OWASP Top 10 Explained for Working Engineers](/articles/owasp-top-10-explained/): The web application risks your pipeline checks should catch.
+- [Secure Authentication Beyond Passwords: An Architecture Guide](/articles/secure-authentication-beyond-passwords/): Protecting the developer and CI accounts that can push to production.
+
+## Further reading
+
+Official guidance from the standards bodies and vendors behind this topic:
+
+- [NIST SP 800-218: Secure Software Development Framework](https://csrc.nist.gov/pubs/sp/800/218/final)
+- [OWASP SAMM](https://owaspsamm.org/)
+- [SLSA: Supply-chain Levels for Software Artifacts](https://slsa.dev/)
+- [CISA Secure by Design](https://www.cisa.gov/resources-tools/resources/secure-by-design)

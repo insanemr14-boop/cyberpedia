@@ -11,6 +11,7 @@ type: 'guide'
 editorsPick: true
 tags: ['kubernetes', 'rbac', 'network-policy', 'admission-control', 'container-security', 'pod-security']
 publishDate: 2026-06-22
+updatedDate: 2026-11-29
 featured: false
 draft: false
 faq:
@@ -24,9 +25,9 @@ faq:
     answer: 'In their API representation they are base64-encoded, not encrypted, so anyone holding get on secrets in a namespace has the plaintext. Encryption at rest in etcd is a separate control configured on the API server, generally enabled on managed control planes but explicit elsewhere, and enabling it does not retroactively encrypt existing secrets until they are rewritten.'
 ---
 
-A freshly provisioned Kubernetes cluster is a flat network in which every pod can reach every other pod, every workload runs with a mounted service account token, and the default namespace has no constraints on what a container may request from the kernel. That is not a criticism of the project — Kubernetes ships permissive defaults because it is a platform, and platforms that break on first use do not get adopted. But it means the security posture of your cluster is entirely a function of what you added after `kubectl create cluster` returned.
+A freshly provisioned Kubernetes cluster is a flat network. Every pod can reach every other pod, every workload runs with a mounted service account token, and the default namespace places no limits on what a container may request from the kernel. That is not a criticism of the project — Kubernetes ships permissive defaults because it is a platform, and platforms that break on first use do not get adopted. But it means the security posture of your cluster is entirely a function of what you added after `kubectl create cluster` returned.
 
-Managed control planes shift a meaningful amount of this. EKS, AKS and GKE run and patch the API server, scheduler, controller manager and etcd, and they encrypt etcd at rest by default. None of that constrains what runs on your nodes. The attack paths that matter in practice — a compromised application container reading a service account token, using it to list secrets in its namespace, and pivoting laterally because nothing restricts pod-to-pod traffic — sit entirely inside the customer half of the boundary.
+Managed control planes shift a meaningful amount of this. EKS, AKS and GKE run and patch the API server, scheduler, controller manager and etcd, and they encrypt etcd at rest by default. None of that constrains what runs on your nodes. The attack paths that matter in practice sit entirely inside the customer half of the boundary. A compromised application container reads a service account token, uses it to list secrets in its namespace, and pivots laterally because nothing restricts pod-to-pod traffic.
 
 This guide covers the seven control areas that, applied together, close the realistic paths from initial container compromise to cluster takeover. Every manifest here is applyable as written.
 
@@ -244,7 +245,7 @@ spec:
 
 The DNS policy is the step teams skip. Applying default-deny egress without it breaks name resolution cluster-wide in that namespace, the rollout gets reverted, and network policy gets written off as too disruptive.
 
-Egress restriction is where most of the security value lives. Ingress control limits lateral movement; egress control limits data exfiltration and command-and-control. Also block pod egress to the cloud instance metadata endpoint at `169.254.169.254` — reaching it from a pod is a well-known path to node-level cloud credentials on clusters that have not adopted workload identity federation.
+Egress restriction is where most of the security value lives. Ingress control limits [lateral movement](/articles/network-segmentation-practical-guide/); egress control limits data exfiltration and command-and-control. Also block pod egress to the cloud instance metadata endpoint at `169.254.169.254` — reaching it from a pod is a well-known path to node-level cloud credentials on clusters that have not adopted workload identity federation.
 
 ## Secrets, and What the API Server Actually Protects
 
@@ -252,7 +253,7 @@ Kubernetes Secrets are base64-encoded, not encrypted, in their API representatio
 
 First, anyone with `get` on secrets in a namespace has the plaintext. RBAC is the entire access control mechanism, which is why secrets read permissions deserve the tier-one treatment described earlier.
 
-Second, encryption at rest in etcd is a separate control configured on the API server via an `EncryptionConfiguration` resource. Managed control planes generally enable envelope encryption backed by the cloud KMS, but on self-managed clusters this must be configured explicitly with an `aescbc`, `aesgcm` or KMS v2 provider — and enabling it does not retroactively encrypt existing secrets until you rewrite them.
+Second, encryption at rest in etcd is a separate control configured on the API server via an `EncryptionConfiguration` resource. Managed control planes generally enable envelope encryption backed by the cloud KMS. On self-managed clusters you must configure it explicitly with an `aescbc`, `aesgcm` or KMS v2 provider. Enabling it does not encrypt existing secrets until you rewrite them.
 
 Prefer mounting secrets as projected volumes over environment variables. Environment variables are inherited by child processes, appear in `/proc/<pid>/environ`, and are commonly captured by crash handlers and error reporting agents. For cloud credentials specifically, stop synchronising long-lived keys into the cluster at all: use IRSA on EKS, Workload Identity on GKE, or Entra Workload ID on AKS so pods exchange a projected, short-lived service account token for cloud credentials directly. That removes an entire class of static secret from the cluster.
 
@@ -293,7 +294,7 @@ Admission control validates intent at deploy time. Runtime detection catches wha
 
 Pair it with API server audit logging. A restrictive audit policy that records secret access, RBAC changes, exec into pods, and all `create` operations at `RequestResponse` level gives you the forensic record you will need. On managed clusters, verify that audit logs are exported to a destination outside the cluster's own blast radius rather than left at the provider default.
 
-On the control plane surface itself, the items that remain yours even on managed offerings are: restricting the public API server endpoint to known CIDR ranges or making it private entirely, ensuring the kubelet rejects anonymous requests and uses webhook authorization, keeping the NodeRestriction admission plugin enabled so a compromised kubelet cannot modify other nodes' objects, and disabling any read-only kubelet port. On self-managed clusters add mutual TLS between control plane components, etcd client certificate authentication, and network isolation so nothing but the API server can reach etcd — direct etcd access is unauthenticated cluster-admin with respect to your data.
+Some control plane items remain yours even on managed offerings. Restrict the public API server endpoint to known CIDR ranges, or make it private entirely. Make sure the kubelet rejects anonymous requests and uses webhook authorization. Keep the NodeRestriction admission plugin enabled, so a compromised kubelet cannot modify other nodes' objects, and disable any read-only kubelet port. On self-managed clusters add mutual TLS between control plane components, etcd client certificate authentication, and network isolation so nothing but the API server can reach etcd — direct etcd access is unauthenticated cluster-admin with respect to your data.
 
 Finally, keep node images current. Container escapes are rare but real, and they overwhelmingly depend on unpatched kernel or container runtime versions. Managed node group auto-upgrade combined with a pod disruption budget on your critical workloads makes this routine rather than an event.
 
@@ -305,3 +306,16 @@ Finally, keep node images current. Container escapes are rare but real, and they
 - Apply default-deny ingress and egress per namespace, and remember the DNS egress allowance or the namespace will appear randomly broken. Block pod egress to `169.254.169.254`.
 - Reference images by digest and verify signatures at admission. Signing in CI without admission-time verification provides no protection.
 - Confirm that NetworkPolicy is actually enforced by your CNI, and that etcd encryption at rest is configured, by testing rather than assuming.
+
+## Related guides
+
+- [Shift Left, Honestly: Security Controls in a CI/CD Pipeline](/articles/devsecops-shifting-security-left/): Catching misconfigurations and vulnerable images before they reach the cluster.
+- [Zero Trust Architecture: What NIST SP 800-207 Actually Requires](/articles/zero-trust-architecture-implementation/): Applying zero trust to workloads and service-to-service traffic.
+
+## Further reading
+
+Official guidance from the standards bodies and vendors behind this topic:
+
+- [Kubernetes documentation: Security](https://kubernetes.io/docs/concepts/security/)
+- [CIS Kubernetes Benchmark](https://www.cisecurity.org/benchmark/kubernetes)
+- [NIST SP 800-190: Application Container Security Guide](https://csrc.nist.gov/pubs/sp/800/190/final)

@@ -11,6 +11,7 @@ type: 'guide'
 editorsPick: true
 tags: ['log-management', 'detection-rules', 'data-retention', 'threat-detection', 'security-engineering']
 publishDate: 2026-07-08
+updatedDate: 2026-11-29
 featured: false
 draft: false
 faq:
@@ -47,7 +48,7 @@ Every estate has sources that are easy to onboard and sources that matter. They 
 | 9 | Application and database audit logs for crown-jewel systems | Data access evidence; usually the only source that answers "what did they take" | Varies |
 | 10 | Infrastructure and appliance syslog | Mostly operational; onboard selectively | High |
 
-Two things about this ordering. Identity comes first because it is cheap and because credential abuse is the dominant intrusion pattern across almost every sector — a single Okta or Entra ID tenant produces a fraction of the volume of a DNS resolver and supports considerably more detection logic.
+Two things about this ordering. Identity comes first because it is cheap, and because credential abuse is the dominant intrusion pattern across almost every sector. A single Okta or Entra ID tenant produces a fraction of the volume of a DNS resolver, yet supports considerably more detection logic.
 
 DNS and proxy sit lower than their investigative value would suggest, purely because of cost. They are close to indispensable for scoping an incident and close to ruinous to retain hot at full fidelity. That tension is what retention tiering exists to resolve.
 
@@ -59,7 +60,7 @@ A SIEM full of unparsed events is a text search engine with a security-shaped in
 
 Pick a schema and enforce it. The Open Cybersecurity Schema Framework (OCSF) has become the common target; the Elastic Common Schema (ECS) is well established and pragmatic; several platforms impose their own. Which you choose matters far less than choosing one and rejecting sources that do not conform.
 
-The fields that carry nearly all detection weight are small in number: event time in UTC with an unambiguous ingest time alongside it, source and destination host and IP, user principal in a canonical form, process name and full command line, parent process, file path and hash, and an action or outcome field. Get those right across every source and most correlation becomes straightforward.
+Only a few fields carry nearly all detection weight. You need event time in UTC with an unambiguous ingest time alongside it, and the source and destination host and IP. You need the user principal in a canonical form, the process name, full command line and parent process. Add the file path and hash, and an action or outcome field. Get those right across every source and most correlation becomes straightforward.
 
 Canonical user identity is the field teams most often get wrong. The same human appears as `DOMAIN\jsmith`, `jsmith@corp.example`, `Jane Smith`, and an opaque object ID across four sources. Until an enrichment step resolves those to one identifier, any detection that correlates identity behaviour across systems will silently under-fire.
 
@@ -92,7 +93,7 @@ Filter at the source or at the collection tier, never in the SIEM. Windows Secur
 
 Aggregate high-cardinality, low-variance telemetry before ingest. Firewall accept logs and NetFlow are candidates: summarised connection records preserve most investigative value at a fraction of the volume, with full-fidelity capture retained separately in cheap storage.
 
-Route by purpose. Modern architectures separate the detection path from the retention path — a pipeline tool (Cribl, Logstash, Vector, or a cloud-native equivalent) sends a filtered, normalised stream to the SIEM for real-time detection and a full-fidelity copy to object storage for investigation and compliance. This is the single highest-impact cost intervention available to most teams, and it also breaks the vendor lock created by keeping the only copy of your data inside a licensed platform.
+Route by purpose. Modern architectures separate the detection path from the retention path. A pipeline tool (Cribl, Logstash, Vector, or a cloud-native equivalent) sends a filtered, normalised stream to the SIEM for real-time detection. It sends a full-fidelity copy to object storage for investigation and compliance. This is the single highest-impact cost intervention available to most teams, and it also breaks the vendor lock created by keeping the only copy of your data inside a licensed platform.
 
 Chargeback works where it can be implemented. When application teams see the ingest cost their debug-level logging generates, verbosity drops without a security mandate being needed.
 
@@ -115,7 +116,7 @@ Frozen tiers need integrity controls to be worth anything evidentially. Write-on
 
 A SIEM rule is not finished when it is deployed. It has a lifecycle, and skipping stages is why so many deployments carry hundreds of rules with no idea which ones work.
 
-The stages are: proposed, developed against a documented threat behaviour, validated with a controlled test that proves it fires, run in monitor-only mode for a tuning period, promoted to production with an owner and a runbook, reviewed on a schedule, and retired when superseded or when the underlying source is gone.
+A rule moves through clear stages. It is proposed, then developed against a documented threat behaviour and validated with a controlled test that proves it fires. It runs in monitor-only mode for a tuning period, then goes to production with an owner and a runbook. It is reviewed on a schedule, and retired when superseded or when the underlying source is gone.
 
 The monitor-only period is non-negotiable. A rule that goes straight to production is a commitment to whatever false positive volume it happens to produce, made without measuring it first. Two weeks of shadow running against live data reveals the benign sources of the pattern before analysts are the ones absorbing them.
 
@@ -183,7 +184,7 @@ The severity expression at the end matters as much as the detection itself. A si
 
 ## How to Tell Your SIEM Is Just an Archive
 
-There are reliable symptoms. Nobody outside the SOC has run a query in the last quarter. Detection rules were last modified when the platform was deployed. The team cannot state which log sources their top ten detections depend on. Alert volume has been flat for a year while the estate grew. Incident investigations are conducted primarily in the EDR console because the SIEM is too slow or too incomplete to be useful.
+There are reliable symptoms. Nobody outside the [SOC](/articles/building-a-security-operations-center/) has run a query in the last quarter. Detection rules were last modified when the platform was deployed. The team cannot state which log sources their top ten detections depend on. Alert volume has been flat for a year while the estate grew. Incident investigations are conducted primarily in the [EDR](/articles/malware-analysis-static-vs-dynamic/) console because the SIEM is too slow or too incomplete to be useful.
 
 The remedy is uncomfortable but simple: audit every onboarded source against the detections and investigation steps that reference it, and put anything unreferenced on a decommissioning path unless a compliance obligation names it explicitly. Redirect the recovered budget to parsing quality, enrichment, and detection engineering time.
 
@@ -197,3 +198,16 @@ A smaller SIEM with correct parsing, current content, and a searchable one-year 
 - Tier retention against three distinct requirements — detection, investigation, and compliance — and prioritise a searchable archive of at least a year, because intrusion discovery routinely postdates initial access by months.
 - Run every new rule in monitor-only mode before production, attach an owner, runbook, and severity grading, and review rules on fire count and true-positive rate.
 - Audit sources against the detections that reference them; anything unreferenced and not compliance-mandated is spend without coverage.
+
+## Related guides
+
+- [Building Threat Intelligence That Actually Works](/articles/threat-intelligence-that-actually-works/): Feeding useful intelligence into detection rules.
+- [The Ransomware Kill Chain: Where Defenders Can Break It](/articles/ransomware-attack-lifecycle-explained/): The log signals that show a ransomware attack in progress.
+
+## Further reading
+
+Official guidance from the standards bodies and vendors behind this topic:
+
+- [NIST SP 800-92: Guide to Computer Security Log Management](https://csrc.nist.gov/pubs/sp/800/92/final)
+- [NIST SP 800-61 Rev. 3: Incident Response Recommendations](https://csrc.nist.gov/pubs/sp/800/61/r3/final)
+- [MITRE ATT&CK](https://attack.mitre.org/)

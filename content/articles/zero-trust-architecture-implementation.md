@@ -11,6 +11,7 @@ type: 'guide'
 editorsPick: true
 tags: ['nist-sp-800-207', 'microsegmentation', 'identity', 'policy-enforcement', 'network-architecture']
 publishDate: 2026-07-20
+updatedDate: 2026-11-29
 featured: true
 draft: false
 faq:
@@ -32,7 +33,14 @@ That principle is expensive to implement, because most enterprise networks were 
 
 ## What SP 800-207 Actually Says
 
-The document opens with seven tenets. They are worth reading verbatim, but the operationally significant ones are these: all data sources and computing services are resources; all communication is secured regardless of network location; access is granted per session; access is determined by dynamic policy including client identity, application state, and requesting asset posture; the enterprise measures the integrity and security posture of all owned and associated assets; authentication and authorization are dynamic and strictly enforced before access is allowed.
+The document opens with seven tenets. They are worth reading verbatim. The operationally significant ones are these:
+
+- All data sources and computing services are resources.
+- All communication is secured regardless of network location.
+- Access is granted per session.
+- Access is decided by dynamic policy, including client identity, application state and the posture of the requesting asset.
+- The enterprise measures the integrity and security posture of all owned and associated assets.
+- Authentication and authorization are dynamic and strictly enforced before access is allowed.
 
 Two words in that list do most of the work. **Per-session** means a grant to one resource is not a grant to the network segment that resource lives on. **Dynamic** means the decision is recomputed against current signal, not cached at VPN login and honored for eight hours.
 
@@ -59,9 +67,9 @@ The data plane contains the **Policy Enforcement Point (PEP)**, which sits inlin
 
 You already have PEPs. A reverse proxy validating a signed session cookie is a PEP. An Envoy sidecar enforcing mTLS peer identity is a PEP. A Windows host firewall rule scoped to an AD computer group is a PEP. The problem in most environments is not the absence of enforcement points; it is that each one consults its own private, statically configured policy, and no component can answer "what is this user currently allowed to reach."
 
-The trust algorithm inside the policy engine can be **criteria-based** (all required attributes must be satisfied) or **score-based** (weighted signals produce a confidence value compared against a threshold), and either **singular** (each request judged independently) or **contextual** (request history informs the decision). Score-based contextual algorithms are more adaptive and considerably harder to debug at 3 a.m. Start criteria-based.
+The trust algorithm inside the policy engine can be **criteria-based**, where all required attributes must be satisfied, or **score-based**, where weighted signals produce a confidence value compared against a threshold. It can also be **singular**, judging each request on its own, or **contextual**, where request history informs the decision. Score-based contextual algorithms are more adaptive and considerably harder to debug at 3 a.m. Start criteria-based.
 
-The specification enumerates the inputs the policy engine should consume: continuous diagnostics and mitigation data, compliance requirements, threat intelligence, activity logs, data access policy, enterprise PKI, the identity management system, and SIEM data. If your policy engine only receives a username and a group membership, you have single sign-on, not Zero Trust.
+The specification enumerates the inputs the policy engine should consume: continuous diagnostics and mitigation data, compliance requirements, [threat intelligence](/articles/threat-intelligence-that-actually-works/), activity logs, data access policy, enterprise PKI, the identity management system, and [SIEM](/articles/siem-log-management-best-practices/) data. If your policy engine only receives a username and a group membership, you have single sign-on, not Zero Trust.
 
 Here is what a realistic authorization input looks like when the signals are actually wired up:
 
@@ -100,11 +108,11 @@ Note what is absent: there is no field for "is on the corporate network." That o
 
 ## Identity-Driven Microsegmentation
 
-Traditional segmentation draws boundaries with IP addresses. That works until workloads become ephemeral, at which point the address is a poor proxy for what the workload is. Identity-driven microsegmentation replaces the address with a cryptographic workload identity.
+Traditional [segmentation](/articles/network-segmentation-practical-guide/) draws boundaries with IP addresses. That works until workloads become ephemeral, at which point the address is a poor proxy for what the workload is. Identity-driven microsegmentation replaces the address with a cryptographic workload identity.
 
 SPIFFE and its reference implementation SPIRE express this most clearly. A workload receives an SVID — an X.509 certificate or JWT — whose subject is a URI such as `spiffe://prod.example.com/ns/payments/sa/ledger-writer`. Enforcement happens on identity, and the certificate is short-lived enough that theft has a small window.
 
-In a Kubernetes environment the two enforcement layers look like this:
+In a [Kubernetes](/articles/kubernetes-security-hardening-guide/) environment the two enforcement layers look like this:
 
 ```yaml
 # Layer 1: L3/L4 default-deny. Nothing reaches the namespace unless allowed.
@@ -173,9 +181,9 @@ A device claiming "disk encryption enabled" over an API is not evidence. A TPM 2
 | Private key in TPM or Secure Enclave | No | Device binding for restricted resources |
 | TPM 2.0 boot attestation with PCR quote | No | Access to production administrative planes |
 
-Pair this with phishing-resistant user authentication. WebAuthn and FIDO2 authenticators bind the assertion to the origin, which removes the entire category of credential-relay proxies that defeat push notifications and TOTP codes. If your Zero Trust rollout still allows SMS or app-push MFA on administrative resources, the identity half of the architecture has a hole large enough to walk through.
+Pair this with phishing-resistant user authentication. WebAuthn and FIDO2 authenticators bind the assertion to the origin, which removes the entire category of credential-relay proxies that defeat push notifications and TOTP codes. If your Zero Trust rollout still allows SMS or app-push [MFA](/articles/secure-authentication-beyond-passwords/) on administrative resources, the identity half of the architecture has a hole large enough to walk through.
 
-Continuous evaluation is the other half of tenet six. The OpenID Foundation Shared Signals Framework, including CAEP, defines how an identity provider publishes session-relevant events — credential change, device compliance change, session revocation — so that relying parties can terminate access mid-session rather than waiting for a token to expire. Without something in that family, "dynamic policy" degrades into "policy evaluated once per hour."
+Continuous evaluation is the other half of tenet six. The OpenID Foundation Shared Signals Framework, including CAEP, defines how an identity provider publishes session-relevant events such as a credential change, a device compliance change or a session revocation. Relying parties can then end access mid-session instead of waiting for a token to expire. Without something in that family, "dynamic policy" degrades into "policy evaluated once per hour."
 
 ## A Phased Migration From a Flat Network
 
@@ -244,3 +252,11 @@ Fourteen days is a minimum. Month-end batch jobs and quarterly reporting never a
 - Device posture only counts as an authorization input when it is hardware-attested. Self-reported agent data belongs in telemetry, not in policy.
 - Sequence the migration: inventory, then identity, then a proxy for web apps, then blast-radius segmentation of critical systems, then workload-level enforcement, then continuous evaluation.
 - Run every new enforcement point in audit mode for at least one full business cycle before switching to deny, and design the break-glass path before you need it.
+
+## Further reading
+
+Official guidance from the standards bodies and vendors behind this topic:
+
+- [NIST SP 800-207: Zero Trust Architecture](https://csrc.nist.gov/pubs/sp/800/207/final)
+- [CISA Zero Trust Maturity Model](https://www.cisa.gov/zero-trust-maturity-model)
+- [NIST Cybersecurity Framework](https://www.nist.gov/cyberframework)

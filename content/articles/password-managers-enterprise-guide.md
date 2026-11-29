@@ -10,6 +10,7 @@ category: 'password-managers'
 type: 'review'
 tags: ['zero-knowledge', 'key-derivation', 'secrets-management', 'enterprise-security', 'credential-hygiene']
 publishDate: 2026-06-25
+updatedDate: 2026-11-29
 featured: false
 draft: false
 faq:
@@ -23,11 +24,11 @@ faq:
     answer: 'For an individual it is a genuine improvement over reused passwords. For an organisation it is not sufficient, because sharing is ad hoc, policy enforcement is coarse, audit trails are effectively nonexistent, and credentials cannot be recovered from a departed employee or attributed during an investigation. A dedicated service is the usual default.'
 ---
 
-Choosing a password manager for an organisation is not a feature comparison. Almost every product in the category has folders, sharing, browser extensions and an admin console. The differences that matter are architectural, and they only become visible when you ask what happens in three specific scenarios: the vendor's servers are fully compromised, an employee leaves without handing over their vault, and a court or regulator asks who accessed a given credential and when.
+Choosing a password manager for an organisation is not a feature comparison. Almost every product in the category has folders, sharing, browser extensions and an admin console. The differences that matter are architectural. They only become visible when you ask what happens in three scenarios: the vendor's servers are fully compromised, an employee leaves without handing over their vault, or a court or regulator asks who accessed a given credential and when.
 
 Those three questions separate products more cleanly than any feature matrix. The first tests whether encryption is genuinely client-side and whether the server ever holds anything that can derive a key. The second tests recovery design, which is where the marketing phrase "zero knowledge" usually acquires an asterisk. The third tests whether audit logging covers vault-item access or only administrative events — a distinction most evaluations never probe.
 
-This guide covers the architecture worth interrogating, the trade-offs between browser built-in, dedicated and self-hosted deployment, why machine secrets should not live in the same system as human credentials, and a criteria framework you can put in front of a vendor. It deliberately describes categories and architectures rather than making claims about specific products, because implementation details change between releases and only the vendor's current documentation and audit reports are authoritative.
+This guide covers the architecture worth interrogating and the trade-offs between browser built-in, dedicated and self-hosted deployment. It also explains why machine secrets should not live in the same system as human credentials, and gives a criteria framework you can put in front of a vendor. It deliberately describes categories and architectures rather than making claims about specific products, because implementation details change between releases and only the vendor's current documentation and audit reports are authoritative.
 
 ## Credentials and Secrets Are Different Problems
 
@@ -45,7 +46,7 @@ Putting deployment credentials in a shared vault folder creates two failures at 
 
 ### Key derivation and what the server sees
 
-In a correctly built zero-knowledge design, the master password never reaches the server in a form that can decrypt anything. It is stretched locally by a key derivation function into a master key, and that key material is split by a key derivation step into two independent outputs: an authentication value sent to the server, and a key-wrapping key that never leaves the client.
+In a correctly built zero-knowledge design, the master password never reaches the server in a form that can decrypt anything. A key derivation function stretches it locally into a master key. A second derivation step then splits that key material into two independent outputs: an authentication value sent to the server, and a key-wrapping key that never leaves the client.
 
 Ask for the KDF and its parameters, and whether they are configurable per tenant. Argon2id is the current preference for the reasons that apply to any password store — memory hardness raises the cost of the offline attack that follows a server breach. PBKDF2-HMAC-SHA256 remains common for compatibility and needs a very high iteration count to be defensible. Also ask whether the server re-derives the received authentication value with its own KDF before storage, so that a database dump does not directly yield a login credential.
 
@@ -80,7 +81,7 @@ For sharing, the sound pattern is asymmetric: each account has a key pair, the c
 
 ### Sync model and server trust
 
-The sync model determines what the server can do with your data. In an end-to-end model the server stores and replicates opaque ciphertext blobs plus minimal routing metadata; conflict resolution happens client-side. In a server-mediated model the service can decrypt at least transiently in order to index, transform or enforce policy — which may be entirely reasonable for a given product, but changes the answer to "what does a full server compromise cost us".
+The sync model determines what the server can do with your data. In an end-to-end model the server stores and replicates opaque ciphertext blobs plus minimal routing metadata; conflict resolution happens client-side. In a server-mediated model, the service can decrypt at least briefly in order to index, transform or enforce policy. That may be entirely reasonable for a given product, but it changes the answer to "what does a full server compromise cost us".
 
 Whatever the model, the client is the component you trust most: it necessarily holds plaintext in memory, so open source or reproducibly built clients materially change what you are able to verify yourself.
 
@@ -112,7 +113,7 @@ The same logic applies to offboarding. Confirm what happens to items an employee
 | Ongoing operational burden | None | Vendor manages | Patching, backups, restore testing, TLS, availability |
 | Data residency control | Platform-determined | Region options vary | Complete |
 
-Browser-built-in managers are a genuine win over reused passwords for individuals, but not an enterprise solution: sharing is ad hoc, policy enforcement is coarse, audit trails are effectively nonexistent, and credentials cannot be recovered from a departed employee or attributed in an investigation.
+Browser-built-in managers are a genuine win over reused passwords for individuals, but they are not an enterprise solution. Sharing is ad hoc, policy enforcement is coarse and audit trails are effectively nonexistent. Credentials cannot be recovered from a departed employee or attributed in an investigation.
 
 Dedicated cloud services are the default for most organisations. You inherit a specialised engineering team, a published security programme and a support path, and you accept that a vendor breach is a headline you cannot control. With a genuine end-to-end design, that breach exposes ciphertext and metadata rather than credentials — which is precisely why the architecture questions above are worth the effort.
 
@@ -149,11 +150,11 @@ Score candidates against criteria that produce evidence, not assertions. The fol
 
 **Cryptographic architecture.** Which KDF and parameters, and are they tenant-configurable? Is the authentication value derived independently of the encryption key? Are per-item or per-collection keys used? Which item fields are encrypted, and which are server-visible metadata? Is sharing implemented with asymmetric key wrapping? Request the security whitepaper and read the key hierarchy diagram.
 
-**Independent assurance.** SOC 2 Type II covering the current period, ISO 27001 where relevant, a third-party cryptographic assessment or penetration test summary within the last twelve months, and a published vulnerability disclosure programme. Are clients open source or reproducibly built?
+**Independent assurance.** [SOC](/articles/building-a-security-operations-center/) 2 Type II covering the current period, ISO 27001 where relevant, a third-party cryptographic assessment or penetration test summary within the last twelve months, and a published vulnerability disclosure programme. Are clients open source or reproducibly built?
 
 **Recovery and lifecycle.** Which recovery mechanisms exist, and can administrator recovery be gated on dual authorisation with user notification? How are personal items in enterprise accounts handled? How quickly does deprovisioning invalidate cached local vaults?
 
-**Identity integration.** SAML or OIDC single sign-on, SCIM provisioning and deprovisioning, group-driven collection membership, and enforced MFA on the vault account. Understand precisely what SSO controls: in some designs it authenticates the session while the master password still derives the encryption key; in others the identity provider participates in key release, which changes your trust model and your outage exposure.
+**Identity integration.** SAML or OIDC single sign-on, SCIM provisioning and deprovisioning, group-driven collection membership, and enforced [MFA](/articles/secure-authentication-beyond-passwords/) on the vault account. Understand precisely what SSO controls: in some designs it authenticates the session while the master password still derives the encryption key; in others the identity provider participates in key release, which changes your trust model and your outage exposure.
 
 **Policy enforcement.** Can you enforce minimum master password strength, breach checks, idle lock timeouts, export restrictions, sharing restrictions and clipboard behaviour centrally, and are those policies actually applied client-side rather than merely displayed?
 
@@ -174,7 +175,7 @@ Score candidates against criteria that produce evidence, not assertions. The fol
 }
 ```
 
-**Audit and detection.** Confirm that logs cover item-level access and not only administrative actions, that they export to your SIEM in a usable format, and that retention meets your investigation window. Then define detections up front: bulk item access outside working hours, export attempts, sharing to external addresses, recovery invocation, and MFA removal on a vault account.
+**Audit and detection.** Confirm that logs cover item-level access and not only administrative actions, that they export to your [SIEM](/articles/siem-log-management-best-practices/) in a usable format, and that retention meets your investigation window. Then define detections up front: bulk item access outside working hours, export attempts, sharing to external addresses, recovery invocation, and MFA removal on a vault account.
 
 **Exit.** Can you export the full organisational data set in a documented, encrypted format? An evaluation that cannot answer how you leave has not finished.
 
@@ -188,7 +189,7 @@ Shared accounts are the second. Every organisation has legacy logins with no per
 
 The third is the machine-secrets boundary described earlier. Without a place to put them, deployment credentials will end up in the vault by default. Have the secrets platform available on day one and publish the rule.
 
-Measure adoption with signals that mean something: percentage of staff with an active vault, count of credentials flagged as reused or breached over time, shared items with a named owner, and the number of machine secrets still resident in the credential vault. Those four numbers tell you whether the rollout is working far better than a licence count.
+Measure adoption with signals that mean something. Track the percentage of staff with an active vault and the count of credentials flagged as reused or breached over time. Count shared items with a named owner, and the machine secrets still sitting in the credential vault. Those four numbers tell you whether the rollout is working far better than a licence count.
 
 ## Key Takeaways
 
@@ -198,3 +199,11 @@ Measure adoption with signals that mean something: percentage of staff with an a
 - Browser built-in managers help individuals but lack sharing, policy and audit; dedicated SaaS is the default; self-hosting is justified only where you will genuinely patch, back up and test restores.
 - Keep machine secrets out of the credential vault — workload identity and short-lived dynamic credentials from a secrets platform solve a different problem than human credential storage.
 - Strict origin-based autofill is a phishing control worth configuring deliberately; loose base-domain matching and clipboard workflows discard most of that benefit.
+
+## Further reading
+
+Official guidance from the standards bodies and vendors behind this topic:
+
+- [NIST SP 800-63-4: Digital Identity Guidelines](https://pages.nist.gov/800-63-4/)
+- [CISA: Use strong passwords](https://www.cisa.gov/secure-our-world/use-strong-passwords)
+- [OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org/)

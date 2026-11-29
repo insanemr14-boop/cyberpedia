@@ -10,6 +10,7 @@ category: 'soc'
 type: 'guide'
 tags: ['detection-engineering', 'alert-triage', 'incident-response', 'security-metrics', 'mdr']
 publishDate: 2026-07-22
+updatedDate: 2026-11-29
 featured: false
 draft: false
 faq:
@@ -27,7 +28,7 @@ A security operations centre is not a room with screens on the wall. It is a set
 
 The hard parts of SOC work are unglamorous. Deciding which alerts a human should ever see. Writing down what an analyst does at 03:00 when a domain admin account authenticates from an unfamiliar ASN. Keeping detection content current as the estate changes underneath it. Measuring whether any of it is working, and being honest when it is not.
 
-This is a practitioner's view of what the function requires: how staffing models are shifting away from strict tiering, what a triage workflow looks like when it holds under load, why detection engineering has to be a standing function rather than a side project, which metrics are worth reporting, and how to decide whether to build the capability or buy it.
+This is a practitioner's view of what the function requires. It covers how staffing models are moving away from strict tiering, and what a triage workflow looks like when it holds under load. It explains why [detection engineering](/articles/siem-log-management-best-practices/) has to be a standing function rather than a side project. It ends with the metrics worth reporting and how to decide whether to build the capability or buy it.
 
 ## The Tiering Model and Why Strict Tiers Are Falling Out of Favour
 
@@ -35,7 +36,7 @@ The classic model is three tiers. Tier 1 monitors the queue and closes or escala
 
 It has two structural problems. The first is that Tier 1 is defined by what it is not allowed to do. Analysts spend shifts applying a decision tree they did not write, against alerts they cannot modify, with no path to fix the rule that generated 400 false positives last week. That is a job description engineered for attrition.
 
-The second is that the work does not actually decompose that way. A commodity phishing alert and a suspicious OAuth consent grant may both land in the same queue, but one needs three minutes and the other needs someone who understands the identity provider's consent model. Routing by queue position rather than by skill wastes both.
+The second is that the work does not actually decompose that way. A commodity [phishing](/articles/secure-authentication-beyond-passwords/) alert and a suspicious OAuth consent grant may both land in the same queue, but one needs three minutes and the other needs someone who understands the identity provider's consent model. Routing by queue position rather than by skill wastes both.
 
 > Strict tiering optimises for staffing predictability. Skill-based routing optimises for time to correct decision. Only one of those is a security outcome.
 
@@ -76,7 +77,7 @@ Suppression should be time-boxed and owned. An open-ended suppression is an undo
 
 ## Detection Engineering as a Standing Function
 
-Detections decay. Applications get replaced, an endpoint agent changes its telemetry format, a cloud provider renames an event, and a rule that fired reliably for a year quietly stops firing at all. Silent failure is the characteristic risk of detection content, and nothing in the alert queue will tell you it happened.
+Detections decay. Applications get replaced, an endpoint agent changes its telemetry format, a [cloud provider](/articles/cloud-security-shared-responsibility-model/) renames an event, and a rule that fired reliably for a year quietly stops firing at all. Silent failure is the characteristic risk of detection content, and nothing in the alert queue will tell you it happened.
 
 Treat detection content as code. Rules live in version control, changes go through review, and deployment is automated. Sigma is a reasonable authoring format because it decouples the logic from the query language of whichever platform you are on this year, though platform-native rules will always be needed for the cases Sigma cannot express.
 
@@ -183,3 +184,11 @@ Retain internally, at minimum, the authority to contain, the ownership of busine
 - Measure MTTD from the earliest evidenced attacker action, MTTR to containment rather than acknowledgement, and true-positive rate per rule; alerts per analyst per shift is the leading indicator of quality decline.
 - Pre-authorise containment actions before you need them — approval latency is usually the largest single component of response time.
 - Buy commodity 24x7 triage if you lack the scale for it; keep detection content tied to your business logic, containment authority, and the ability to challenge your provider in-house.
+
+## Further reading
+
+Official guidance from the standards bodies and vendors behind this topic:
+
+- [FIRST CSIRT Services Framework](https://www.first.org/standards/frameworks/csirts/csirt_services_framework_v2.1)
+- [NIST SP 800-61 Rev. 3: Incident Response Recommendations](https://csrc.nist.gov/pubs/sp/800/61/r3/final)
+- [MITRE ATT&CK](https://attack.mitre.org/)

@@ -10,6 +10,7 @@ category: 'identity-management'
 type: 'guide'
 tags: ['webauthn', 'passkeys', 'mfa', 'argon2', 'session-management', 'oauth']
 publishDate: 2026-07-12
+updatedDate: 2026-11-29
 featured: false
 draft: false
 faq:
@@ -27,7 +28,7 @@ Most authentication incidents are not cryptographic failures. They are architect
 
 The useful mental model is to stop thinking about "adding MFA" and start thinking about which specific attacks each control defeats. A time-based one-time password stops credential stuffing and stops offline password cracking from converting into account access. It does not stop a real-time phishing proxy, because the code is a shared secret the user can be tricked into typing into the wrong place. Only a factor cryptographically bound to the origin stops that, and only WebAuthn-class authenticators provide it.
 
-This is an implementation-level walkthrough of a modern authentication stack: password storage parameters worth defending in a review, a factor strength ranking with the reasoning behind it, how WebAuthn's origin binding actually works, what passkey sync changes about your threat model, and the session and token lifetime decisions that determine what an attacker gets when something does go wrong.
+This is an implementation-level walkthrough of a modern authentication stack. It covers password storage parameters worth defending in a review, and a ranking of factor strength with the reasoning behind it. It explains how WebAuthn's origin binding actually works and what passkey sync changes about your threat model. It ends with the session and token lifetime decisions that decide what an attacker gets when something goes wrong.
 
 ## Store Passwords Like They Will Leak
 
@@ -144,7 +145,7 @@ Two implementation details cause most real deployment problems. First, `expected
 
 A passkey is a discoverable WebAuthn credential: the authenticator stores enough state to present the account without the server first supplying a credential identifier, which is what allows a passwordless login flow with no username step. The security properties on the wire are identical to any other WebAuthn credential.
 
-What changes is where the private key lives. Synced passkeys are backed up and distributed across a user's devices by a platform or password manager sync fabric, encrypted end to end. Device-bound passkeys never leave the hardware. Synced credentials solve the single largest obstacle to hardware-based authentication — losing the device means losing the account — but they move part of your account security onto the sync provider account and, critically, onto that provider's own recovery process.
+What changes is where the private key lives. Synced passkeys are backed up and distributed across a user's devices by a platform or [password manager](/articles/password-managers-enterprise-guide/) sync fabric, encrypted end to end. Device-bound passkeys never leave the hardware. Synced credentials solve the single largest obstacle to hardware-based authentication — losing the device means losing the account — but they move part of your account security onto the sync provider account and, critically, onto that provider's own recovery process.
 
 For consumer products that trade-off is almost always correct: the realistic alternative is a password plus SMS. For administrator and privileged workforce accounts, require device-bound credentials and register at least two, so loss of one authenticator is an inconvenience rather than an escalation to a helpdesk recovery flow.
 
@@ -192,3 +193,16 @@ Finally, make authentication observable. Emit structured events for every login 
 - Synced passkeys are the right consumer default; require device-bound credentials with a registered backup for administrators, and never let a weak recovery flow undercut a strong credential.
 - Prefer opaque server-side sessions with `__Host-` prefixed cookies, regenerate the identifier at every privilege change, and run idle and absolute timeouts independently.
 - Keep access tokens to minutes, rotate refresh tokens with reuse detection that kills the whole family, use PKCE with exact redirect URI matching, and adopt DPoP or mTLS binding where bearer theft is unacceptable.
+
+## Related guides
+
+- [Zero Trust Architecture: What NIST SP 800-207 Actually Requires](/articles/zero-trust-architecture-implementation/): Why identity is the first pillar of a zero trust design.
+- [VPN vs ZTNA: Choosing a Remote Access Model That Holds](/articles/vpn-vs-ztna-remote-access/): Replacing VPN access with identity-aware remote access.
+
+## Further reading
+
+Official guidance from the standards bodies and vendors behind this topic:
+
+- [NIST SP 800-63-4: Digital Identity Guidelines](https://pages.nist.gov/800-63-4/)
+- [CISA Zero Trust Maturity Model (identity pillar)](https://www.cisa.gov/zero-trust-maturity-model)
+- [OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org/)

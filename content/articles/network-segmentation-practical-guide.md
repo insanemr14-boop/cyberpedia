@@ -10,6 +10,7 @@ category: 'network-security'
 type: 'guide'
 tags: ['vlan', 'microsegmentation', 'firewall-rules', 'east-west-traffic', 'blast-radius']
 publishDate: 2026-07-05
+updatedDate: 2026-11-29
 featured: false
 draft: false
 faq:
@@ -55,7 +56,7 @@ The practical reading: VLANs plus firewall zones give you north-south control be
 
 ## Choose Boundaries by Blast Radius
 
-Start by writing down the systems whose compromise would be existential: the identity directory, backup storage and its management plane, the hypervisor or cloud control plane, code signing and CI/CD, and whatever holds regulated data — cardholder, patient, or personal.
+Start by writing down the systems whose compromise would be existential: the identity directory, backup storage and its management plane, the hypervisor or cloud control plane, code signing and [CI/CD](/articles/devsecops-shifting-security-left/), and whatever holds regulated data — cardholder, patient, or personal.
 
 Then write down the systems most likely to be compromised first: user endpoints, anything reachable from the internet, contractor and BYOD devices, and unpatchable embedded devices such as cameras, badge readers, HVAC controllers, and printers.
 
@@ -140,7 +141,7 @@ interface Vlan30
 
 Note `log-input` rather than plain `log` — it records the ingress interface and source MAC, which is what you need to identify which physical device tripped the rule.
 
-For containerized workloads, the same blast-radius logic expressed as a Kubernetes NetworkPolicy:
+For containerized workloads, the same blast-radius logic expressed as a [Kubernetes](/articles/kubernetes-security-hardening-guide/) NetworkPolicy:
 
 ```yaml
 apiVersion: networking.k8s.io/v1
@@ -248,4 +249,12 @@ After enforcement, verify from a host in the source segment with `nmap -sS -Pn -
 - Deny embedded and IoT devices outbound internet access entirely. They rarely need it, and it removes both the command-and-control and the exfiltration path.
 - East-west controls on SMB (445), RDP (3389), WinRM (5985/5986), and SSH (22) between workstations deliver more risk reduction per hour of effort than any other segmentation work.
 - Run every new rule in log-only mode for a full business cycle, including month-end, before switching to deny.
-- A jump host only helps if it is the sole permitted source for administrative ports, uses phishing-resistant authentication, and never forwards SSH agents.
+- A jump host only helps if it is the sole permitted source for administrative ports, uses [phishing-resistant authentication](/articles/secure-authentication-beyond-passwords/), and never forwards SSH agents.
+
+## Further reading
+
+Official guidance from the standards bodies and vendors behind this topic:
+
+- [NIST SP 800-41 Rev. 1: Guidelines on Firewalls and Firewall Policy](https://csrc.nist.gov/pubs/sp/800/41/r1/final)
+- [NIST SP 800-207: Zero Trust Architecture](https://csrc.nist.gov/pubs/sp/800/207/final)
+- [CISA Zero Trust Maturity Model](https://www.cisa.gov/zero-trust-maturity-model)

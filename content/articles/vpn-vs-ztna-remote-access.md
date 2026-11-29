@@ -10,6 +10,7 @@ category: 'vpn'
 type: 'review'
 tags: ['ztna', 'remote-access', 'wireguard', 'ipsec', 'identity-aware-proxy']
 publishDate: 2026-06-18
+updatedDate: 2026-11-29
 featured: false
 draft: false
 faq:
@@ -25,7 +26,7 @@ faq:
 
 A VPN answers the question "should this person be on the network." ZTNA answers "should this person, on this device, reach this application, right now." Those are different questions, and the gap between them is the entire argument.
 
-That gap is not a marketing invention. When a remote user authenticates to a VPN concentrator, the gateway assigns them an address and installs routes. From that moment, reachability is governed by routing tables and firewall rules that were written for a static office population. A compromised laptop with valid VPN credentials has the same network position as a workstation plugged into a wall port in headquarters — which, in most environments, means it can scan the server subnets, hit SMB on 445, and enumerate the directory over LDAP on 389.
+That gap is not a marketing invention. When a remote user authenticates to a VPN concentrator, the gateway assigns them an address and installs routes. From that moment, reachability is governed by routing tables and firewall rules that were written for a static office population. A compromised laptop with valid VPN credentials has the same network position as a workstation plugged into a wall port at headquarters. In most environments, that means it can scan the server subnets, hit SMB on 445, and enumerate the directory over LDAP on 389.
 
 But ZTNA is not a strict upgrade, and vendors selling it are rarely candid about what it does not do. It introduces a hard dependency on a broker whose outage is a total outage. It handles HTTP-shaped applications elegantly and non-HTTP protocols with varying degrees of awkwardness. And when it is deployed as a SaaS control plane, the vendor sits in the authorization path for every connection your workforce makes. Those are real trade-offs that belong in the decision, not in the footnotes.
 
@@ -120,11 +121,11 @@ Note the `reevaluate_on` block. A VPN tunnel established at 09:00 is generally s
 
 ## Attack Surface and Patch Cadence
 
-A VPN concentrator is, by necessity, an internet-facing device that terminates untrusted connections before authentication. That places pre-authentication code paths directly in the exposure envelope. Remote access gateways from multiple major vendors have been the subject of exploited pre-authentication vulnerabilities added to the CISA Known Exploited Vulnerabilities catalog, and they remain a favored initial access route for both ransomware crews and state-aligned intrusion sets. This is not a defect of any single product; it is a structural property of listening on the internet.
+A VPN concentrator is, by necessity, an internet-facing device that terminates untrusted connections before authentication. That places pre-authentication code paths directly in the exposure envelope. Remote access gateways from multiple major vendors have been the subject of exploited pre-authentication vulnerabilities added to the CISA Known Exploited Vulnerabilities catalog, and they remain a favored initial access route for both [ransomware](/articles/ransomware-attack-lifecycle-explained/) crews and state-aligned intrusion sets. This is not a defect of any single product; it is a structural property of listening on the internet.
 
 ZTNA's outbound-connector model removes that listener from your network. It does not remove the risk — it relocates it to the broker, which is now the internet-facing pre-authentication surface. The difference is who patches it and how fast. A SaaS broker is patched by the vendor continuously, without your change window. A self-hosted broker is your problem again, on your patch cadence.
 
-If you keep a VPN, the compensating controls are well understood: patch the gateway on an emergency cadence rather than a monthly one, enforce phishing-resistant MFA at the gateway, restrict management interfaces to an internal or out-of-band path, monitor for authentication anomalies, and rotate credentials after any gateway vulnerability with confirmed exploitation.
+If you keep a VPN, the compensating controls are well understood. Patch the gateway on an emergency cadence, not a monthly one. Enforce [phishing-resistant MFA](/articles/secure-authentication-beyond-passwords/) at the gateway, and restrict management interfaces to an internal or out-of-band path. Monitor for authentication anomalies, and rotate credentials after any gateway vulnerability with confirmed exploitation.
 
 ## Performance and Topology
 
@@ -168,7 +169,7 @@ Being honest about this is what separates an architecture decision from a purcha
 
 ### VPN Failure Modes
 
-Credentials without phishing-resistant MFA, which is how most gateway compromises begin. Split-tunnel DNS leaking internal names to public resolvers. Always-on policies that users learn to disable. Gateway patching that requires a maintenance window nobody schedules. Concentrator capacity that was sized before the workforce went remote. And the durable one: no internal segmentation behind the tunnel, so the VPN is effectively a public on-ramp to a flat network.
+Credentials without phishing-resistant MFA, which is how most gateway compromises begin. Split-tunnel DNS leaking internal names to public resolvers. Always-on policies that users learn to disable. Gateway patching that requires a maintenance window nobody schedules. Concentrator capacity that was sized before the workforce went remote. And the durable one: no internal [segmentation](/articles/network-segmentation-practical-guide/) behind the tunnel, so the VPN is effectively a public on-ramp to a flat network.
 
 ### ZTNA Failure Modes
 
@@ -194,3 +195,11 @@ Finally, keep both authentication paths behind the same identity provider with t
 - Verify continuous re-evaluation during a proof of concept. Session termination on posture or credential change is the feature that distinguishes real ZTNA from a rebranded proxy.
 - VPNs remain the right tool for site-to-site links, OT protocols, network device administration, and sovereignty-constrained environments.
 - Migrate application by application, and remove each application's route from the VPN as you go, or the old path silently overrides the new policy.
+
+## Further reading
+
+Official guidance from the standards bodies and vendors behind this topic:
+
+- [NIST SP 800-207: Zero Trust Architecture](https://csrc.nist.gov/pubs/sp/800/207/final)
+- [CISA Zero Trust Maturity Model](https://www.cisa.gov/zero-trust-maturity-model)
+- [NIST SP 800-77 Rev. 1: Guide to IPsec VPNs](https://csrc.nist.gov/pubs/sp/800/77/r1/final)
