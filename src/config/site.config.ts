@@ -151,7 +151,8 @@ export const SITE: SiteConfig = {
 
   newsletter: {
     enabled: true,
-    endpoint: '/api/newsletter',
+    // Shared RioCloud lead endpoint: signups arrive by email at info@riocloudsolutions.com.
+    endpoint: 'https://dentistseo.dpdns.org/api/lead',
     heading: 'The CyberPedia Briefing',
     body: 'Threat analysis and defensive guidance, sent when there is something worth saying. No vendor pitches.',
     buttonLabel: 'Subscribe',

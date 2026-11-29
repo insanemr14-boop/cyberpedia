@@ -6,8 +6,8 @@
  * <form> with a real action, so it degrades gracefully; the progressive
  * enhancement below intercepts the submit for inline feedback when JS runs.
  *
- * `/api/newsletter` is a documented placeholder — see `src/pages/api/README.md`
- * for wiring it to a provider or a Cloudflare Pages Function.
+ * The endpoint is the shared RioCloud lead endpoint, which emails each signup to
+ * info@riocloudsolutions.com. No confirmation email is sent to the subscriber.
  */
 import { SITE } from '../config/site.config';
 
@@ -81,6 +81,11 @@ const { heading, body, buttonLabel, endpoint } = SITE.newsletter;
       </button>
     </div>
 
+    <input type="hidden" name="site" value={SITE.url} />
+    <input type="hidden" name="subject" value={`Newsletter signup (${variant})`} />
+    {/* Only used without JavaScript; the script below removes it before fetch. */}
+    <input type="hidden" name="redirect" value={`${SITE.url}/thank-you/`} />
+
     {/* Honeypot: bots fill this, humans never see it. */}
     <div class="absolute left-[-9999px]" aria-hidden="true">
       <label>
@@ -112,6 +117,9 @@ const { heading, body, buttonLabel, endpoint } = SITE.newsletter;
       const data = new FormData(form);
       // Honeypot tripped — pretend success, do nothing.
       if (data.get('company_website')) return;
+      // A redirect would send fetch to our own /thank-you/ without CORS headers.
+      data.delete('redirect');
+      data.set('page', window.location.pathname);
 
       button && (button.disabled = true);
       status && (status.textContent = 'Subscribing…');
@@ -126,7 +134,7 @@ const { heading, body, buttonLabel, endpoint } = SITE.newsletter;
         if (!response.ok) throw new Error(String(response.status));
 
         form.reset();
-        status && (status.textContent = 'Subscribed. Check your inbox to confirm.');
+        status && (status.textContent = 'Thanks, you are on the list.');
       } catch {
         status &&
           (status.textContent =
