@@ -22,9 +22,13 @@ faq:
     answer: 'Administrator recovery via organisational key escrow is usually the right answer, where the client encrypts the account key to an organisation public key at enrolment. Gate it on three controls: dual authorisation so no single administrator can invoke it alone, mandatory notification to the affected user, and an immutable audit record. Verify the product enforces those rather than merely permitting them.'
   - question: 'Is a browser built-in password manager good enough for a company?'
     answer: 'For an individual it is a genuine improvement over reused passwords. For an organisation it is not sufficient, because sharing is ad hoc, policy enforcement is coarse, audit trails are effectively nonexistent, and credentials cannot be recovered from a departed employee or attributed during an investigation. A dedicated service is the usual default.'
+heroImage: "/images/articles/password-managers-enterprise-guide-hero.jpg"
+heroAlt: "Password Managers for the Enterprise: An Evaluation Guide: header illustration"
 ---
 
 Choosing a password manager for an organisation is not a feature comparison. Almost every product in the category has folders, sharing, browser extensions and an admin console. The differences that matter are architectural. They only become visible when you ask what happens in three scenarios: the vendor's servers are fully compromised, an employee leaves without handing over their vault, or a court or regulator asks who accessed a given credential and when.
+
+![In this article: Credentials and Secrets Are Different Problems; The Architecture Questions That Matter; Recovery Is Where Zero Knowledge Gets Qualified; Browser Built-In, Dedicated, or Self-Hosted; Autofill, Phishing Resistance, and the Clipboard; A Vendor Evaluation Framework; Rollout: What Breaks in Month Two](/images/articles/password-managers-enterprise-guide-outline.webp)
 
 Those three questions separate products more cleanly than any feature matrix. The first tests whether encryption is genuinely client-side and whether the server ever holds anything that can derive a key. The second tests recovery design, which is where the marketing phrase "zero knowledge" usually acquires an asterisk. The third tests whether audit logging covers vault-item access or only administrative events — a distinction most evaluations never probe.
 

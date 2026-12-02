@@ -22,9 +22,13 @@ faq:
     answer: 'A broker outage stops all access, so the break-glass path must be designed and rehearsed in advance. Connector compromise yields a foothold adjacent to the application. Agentless mode provides near-zero device assurance while appearing to satisfy a posture requirement. Policy sprawl and incomplete protocol coverage push teams into keeping a shadow VPN for the exceptions.'
   - question: 'How do you migrate from VPN to ZTNA?'
     answer: 'Run both and move application by application. Catalogue every remote-access destination, its protocol and its user population, then move browser-accessible internal applications first and agent-based TCP applications second. Critically, remove each application route from the VPN as it moves, or the old unrestricted path silently overrides every ZTNA policy you wrote.'
+heroImage: "/images/articles/vpn-vs-ztna-remote-access-hero.jpg"
+heroAlt: "VPN vs ZTNA: Choosing a Remote Access Model That Holds: header illustration"
 ---
 
 A VPN answers the question "should this person be on the network." ZTNA answers "should this person, on this device, reach this application, right now." Those are different questions, and the gap between them is the entire argument.
+
+![In this article: What the Two Models Actually Do; The Blast Radius Difference, Concretely; Attack Surface and Patch Cadence; Performance and Topology; Where a VPN Is Still the Right Answer; Failure Modes of Each; Migrating Without a Flag Day](/images/articles/vpn-vs-ztna-remote-access-outline.webp)
 
 That gap is not a marketing invention. When a remote user authenticates to a VPN concentrator, the gateway assigns them an address and installs routes. From that moment, reachability is governed by routing tables and firewall rules that were written for a static office population. A compromised laptop with valid VPN credentials has the same network position as a workstation plugged into a wall port at headquarters. In most environments, that means it can scan the server subnets, hit SMB on 445, and enumerate the directory over LDAP on 389.
 

@@ -22,9 +22,13 @@ faq:
     answer: 'A benign true positive means the rule fired correctly, the activity genuinely happened, and it was authorised. Teams most often omit this disposition code and conflate it with false positives, which leads them to retire detections that are working. Without a controlled disposition vocabulary you cannot compute a per-rule true-positive rate at all.'
   - question: 'Should we build a SOC in-house or buy MDR?'
     answer: 'Frame it by which capabilities depend on context a provider cannot hold. Buy commodity round-the-clock triage unless you already have the scale for eight to ten analysts. Keep in-house the detection content tied to your business logic, the authority to contain your own systems, and enough analytical capability to challenge the provider conclusions.'
+heroImage: "/images/articles/building-a-security-operations-center-hero.jpg"
+heroAlt: "What It Actually Takes to Build and Run a SOC: header illustration"
 ---
 
 A security operations centre is not a room with screens on the wall. It is a set of workflows, a staffing model, a detection backlog, and a measurement discipline — most of which can exist entirely inside a case management tool and a chat channel. Teams that start with the room usually end up with an expensive help desk that forwards alerts to email.
+
+![In this article: The Tiering Model and Why Strict Tiers Are Falling Out of Favour; The Triage Workflow; Detection Engineering as a Standing Function; Runbooks That Analysts Actually Use; Metrics That Are Worth Reporting; Burnout Is an Architecture Problem; Build, Buy, or Blend](/images/articles/building-a-security-operations-center-outline.webp)
 
 The hard parts of SOC work are unglamorous. Deciding which alerts a human should ever see. Writing down what an analyst does at 03:00 when a domain admin account authenticates from an unfamiliar ASN. Keeping detection content current as the estate changes underneath it. Measuring whether any of it is working, and being honest when it is not.
 

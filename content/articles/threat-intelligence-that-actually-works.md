@@ -22,9 +22,13 @@ faq:
     answer: 'Not before writing intelligence requirements. Feeds purchased first produce a pipeline rather than intelligence, and a feed delivering a million hashes is supplying the least painful detection class in enormous volume. Ten to fifteen prioritised, decision-linked questions, reviewed quarterly with the people who own those decisions, do more for a programme than any subscription.'
   - question: 'How do you measure a threat intelligence programme?'
     answer: 'By outcomes rather than inputs. Defensible measures include ATT&CK coverage change for the adversaries named in your requirements, true-positive yield of intel-sourced detections, time from publication of a new technique to deployed detection, retrospective sweep hit rate, and documented decisions where intelligence was a stated input. Retiring a source that produces nothing is a success.'
+heroImage: "/images/articles/threat-intelligence-that-actually-works-hero.jpg"
+heroAlt: "Building Threat Intelligence That Actually Works: header illustration"
 ---
 
 Ask a security team what their threat intelligence program produces, and you will usually get an answer about inputs. They describe how many feeds they subscribe to, how many indicators land in the platform each day, and how many vendor portals they can access. Ask what decision changed last quarter because of intelligence, and the room goes quiet.
+
+![In this article: The Failure Mode: Feeds Without Questions; The Intelligence Lifecycle, Applied; Strategic, Operational, Tactical: Three Products, Three Audiences; The Pyramid of Pain Governs Priorities; Operationalizing Intel Into Detections; Measuring Whether the Program Is Worth It](/images/articles/threat-intelligence-that-actually-works-outline.webp)
 
 That gap is the defining failure of the discipline as practiced. A program that ingests millions of indicators, deduplicates them, and pushes them into a blocklist has automated a data movement problem. It has not produced intelligence. Intelligence is information that has been evaluated against a specific question someone is going to act on, delivered to that person in time to act, in a form they can act with. Everything else is inventory.
 

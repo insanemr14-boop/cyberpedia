@@ -23,9 +23,13 @@ faq:
     answer: 'Almost always because the DNS egress allowance is missing. Applying default-deny egress without permitting UDP and TCP port 53 to kube-dns breaks name resolution across the namespace, the rollout gets reverted, and network policy gets written off as disruptive. Write the DNS exception in the same change as the deny, and confirm your CNI enforces NetworkPolicy at all.'
   - question: 'Are Kubernetes Secrets encrypted?'
     answer: 'In their API representation they are base64-encoded, not encrypted, so anyone holding get on secrets in a namespace has the plaintext. Encryption at rest in etcd is a separate control configured on the API server, generally enabled on managed control planes but explicit elsewhere, and enabling it does not retroactively encrypt existing secrets until they are rewritten.'
+heroImage: "/images/articles/kubernetes-security-hardening-guide-hero.jpg"
+heroAlt: "Kubernetes Hardening: RBAC, Pod Security and Network Policy: header illustration"
 ---
 
 A freshly provisioned Kubernetes cluster is a flat network. Every pod can reach every other pod, every workload runs with a mounted service account token, and the default namespace places no limits on what a container may request from the kernel. That is not a criticism of the project — Kubernetes ships permissive defaults because it is a platform, and platforms that break on first use do not get adopted. But it means the security posture of your cluster is entirely a function of what you added after `kubectl create cluster` returned.
+
+![In this article: RBAC Done Properly; Pod Security Standards and Workload Constraints; Network Policy: Default Deny Is the Only Sane Baseline; Secrets, and What the API Server Actually Protects; Admission Control and Image Provenance; Runtime Security and the Control Plane Surface](/images/articles/kubernetes-security-hardening-guide-outline.webp)
 
 Managed control planes shift a meaningful amount of this. EKS, AKS and GKE run and patch the API server, scheduler, controller manager and etcd, and they encrypt etcd at rest by default. None of that constrains what runs on your nodes. The attack paths that matter in practice sit entirely inside the customer half of the boundary. A compromised application container reads a service account token, uses it to list secrets in its namespace, and pivots laterally because nothing restricts pod-to-pod traffic.
 

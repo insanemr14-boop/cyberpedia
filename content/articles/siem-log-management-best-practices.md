@@ -23,9 +23,13 @@ faq:
     answer: 'Treat detection, investigation and compliance as three separate requirements. A workable split is seven to thirty days hot, thirty to ninety days warm, ninety days to a year in a searchable archive, and years in immutable object storage for regulatory needs. The searchable archive matters most, because intrusions are routinely discovered months after initial access.'
   - question: 'How can you tell a SIEM has become just a log archive?'
     answer: 'The symptoms are reliable. Nobody outside the SOC has run a query in the last quarter, detection rules were last modified when the platform was deployed, the team cannot name which sources their top ten detections depend on, alert volume has been flat while the estate grew, and investigations happen in the EDR console instead.'
+heroImage: "/images/articles/siem-log-management-best-practices-hero.jpg"
+heroAlt: "SIEM Done Properly: Log Management That Earns Its Cost: header illustration"
 ---
 
 The most common SIEM failure is not a missed detection. It is a platform that ingests several terabytes a day, costs more than the security team's salary budget, and is queried by three people during audit week. The logs are all there. Nobody is looking at them, and no detection depends on most of them.
+
+![In this article: Normalisation Determines Whether Anything Is Queryable; The Ingest Cost Trap; Retention Tiering; Detection Rule Lifecycle; How to Tell Your SIEM Is Just an Archive](/images/articles/siem-log-management-best-practices-outline.webp)
 
 This happens because SIEM deployments are usually run as data collection projects. The success criterion becomes "how many sources are onboarded", which is measurable, procurable, and entirely disconnected from whether anything gets detected. Six months in, the team has full coverage of DHCP logs and no reliable detection for credential abuse in the identity provider.
 

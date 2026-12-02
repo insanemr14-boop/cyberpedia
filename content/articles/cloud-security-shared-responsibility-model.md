@@ -22,9 +22,13 @@ faq:
     answer: 'For most workloads it is genuinely good and is the default nearly everywhere. It does not let you revoke access cryptographically or prove key custody to an auditor. If your threat model or compliance regime requires either, use customer-managed keys with an explicit key policy, and test that disabling a key really does render the data inaccessible.'
   - question: 'Where should cloud audit logs be stored?'
     answer: 'Outside the blast radius of the account they describe. Attackers routinely disable logging as an early action, so destination isolation and integrity validation matter more than log volume. Ship control plane and data access logs to a single archive account with write-once retention, and verify that data access logging is enabled, since several providers leave it off by default.'
+heroImage: "/images/articles/cloud-security-shared-responsibility-model-hero.jpg"
+heroAlt: "The Shared Responsibility Model: Where Cloud Security Breaks: header illustration"
 ---
 
 Every major cloud provider publishes a version of the same picture: a stack of horizontal bars, some shaded blue for the provider, some shaded orange for you. It is printed on conference booth backdrops and pasted into the second slide of every cloud migration deck. It is also the single most misread diagram in enterprise computing, because it describes a legal and operational boundary using a visual metaphor that implies far more coverage than it delivers.
+
+![In this article: What the Diagram Actually Says; IaaS: You Own Almost Everything Above the Hypervisor; PaaS: The Line Moves, and Nobody Tells Your Team; SaaS: Identity, Data and Configuration Are Still Yours; Where AWS, Azure and GCP Genuinely Differ; The Gaps Teams Consistently Miss; A Concrete Audit Checklist](/images/articles/cloud-security-shared-responsibility-model-outline.webp)
 
 The diagram is not wrong. It is incomplete in a specific and dangerous way: it tells you which layers each party owns, but it says nothing about which controls within your layers are on by default, which are opt-in, and which silently fail open. Almost every cloud incident that gets written up publicly lands in that gap. Not a hypervisor escape. Not a compromised provider control plane. A storage bucket with the wrong policy, an identity with permissions nobody audited, an instance image nobody rebuilt in fourteen months, and no logs to reconstruct any of it.
 

@@ -22,9 +22,13 @@ faq:
     answer: 'Any agent combining a content-ingestion capability, a sensitive-data-access capability, and an outbound capability can be driven to exfiltrate. Each is defensible alone, but the combination is a data loss channel that no individual review would flag. Treat that triad as an architectural review trigger, and deny outbound capabilities such as email and external HTTP fetch by default.'
   - question: 'Is it safe to put secrets in a system prompt?'
     answer: 'No. A system prompt is not a confidentiality boundary, and its contents should be assumed recoverable. Keep credentials, internal URLs, and business rules with security significance out of it entirely. This maps to LLM07 System Prompt Leakage in the OWASP Top 10 for LLM Applications, where the residual risk stays low only if the rule is followed consistently.'
+heroImage: "/images/articles/ai-security-risks-and-controls-hero.jpg"
+heroAlt: "AI Security Risks and the Controls That Actually Help: header illustration"
 ---
 
 Security teams reviewing their first LLM feature usually arrive with the wrong mental model. They look for [injection](/articles/owasp-top-10-explained/) in the SQL sense — untrusted input reaching an interpreter — and reach for the familiar answer of parameterisation. That answer does not exist here. A language model has no separation between instructions and data. Everything in the context window is the same kind of thing, and the model decides what to treat as a command based on plausibility rather than provenance.
+
+![In this article: Prompt Injection: Direct and Indirect; The Agentic Blast Radius; Data Leakage Through Model Context; Supply Chain Risk in Models and Datasets; Mapping to the OWASP Top 10 for LLM Applications; The Control Set Worth Deploying](/images/articles/ai-security-risks-and-controls-outline.webp)
 
 This is not an implementation defect that will be patched. It is a property of how these systems work, and it means prompt injection sits in a different category from the vulnerability classes security teams are used to closing. There is no equivalent of prepared statements. There is mitigation, layered and partial, and architecture that limits what a successful injection can reach.
 

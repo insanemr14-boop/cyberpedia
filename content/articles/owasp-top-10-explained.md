@@ -23,9 +23,13 @@ faq:
     answer: 'Enforce deny-by-default authorisation in one server-side place, and scope the resource query itself to the caller tenant so the fetch is incapable of returning a record they may not see. A check bolted on after the fetch is not enough. Declare a required permission per route so adding a route without one is a startup error.'
   - question: 'What is the difference between the OWASP Top 10 and ASVS?'
     answer: 'The Top 10 frames risk categories for a general audience. ASVS is a few hundred numbered, verifiable requirements organised by chapter and split into levels, and its requirements read like acceptance criteria, so they map to test cases and owners. Gap-assess against the ASVS level matching your risk, then use the Top 10 to explain why the backlog exists.'
+heroImage: "/images/articles/owasp-top-10-explained-hero.jpg"
+heroAlt: "The OWASP Top 10 Explained for Working Engineers: header illustration"
 ---
 
 The OWASP Top 10 is the most cited document in application security and the most consistently misused. It is a ranked awareness list assembled from aggregated vulnerability data across hundreds of thousands of applications, supplemented by a practitioner survey for the flaw classes that automated testing cannot see. It tells you which categories of defect appear most often and cause the most damage. It does not tell you whether your application is secure.
+
+![In this article: What the Top 10 Actually Is; Access Control, Cryptography, and Injection; Design, Configuration, and Dependencies; Identity, Integrity, Detection, and SSRF; Category to Control, at a Glance; What the Top 10 Leaves Out on Purpose; From Awareness Document to Engineering Requirements](/images/articles/owasp-top-10-explained-outline.webp)
 
 That distinction gets lost the moment the list reaches a procurement questionnaire or a CI gate. An application can pass every Top 10 rule pack a scanner ships with and still be trivially compromised. Think of a business logic flaw in a refund flow, a race condition on a balance transfer, or a tenant isolation gap in a shared cache. Meanwhile a team can burn a quarter closing low-severity injection findings while the missing object-level authorization check that would actually lose the customer database sits untouched.
 

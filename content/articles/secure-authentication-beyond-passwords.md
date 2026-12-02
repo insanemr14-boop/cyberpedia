@@ -22,9 +22,13 @@ faq:
     answer: 'Because the browser, not the user, decides which credential is eligible, and it decides based on the origin of the requesting page. The key pair is scoped to a relying party identifier and the actual origin is stamped into the signed client data. A lookalike domain cannot obtain a usable assertion, and there is no code for a victim to transcribe.'
   - question: 'Do synced passkeys weaken security?'
     answer: 'They move part of account security onto the sync provider account and its recovery process, while solving the largest obstacle to hardware-based authentication, which is that losing the device means losing the account. For consumer products that trade-off is almost always correct. For administrators, require device-bound credentials and register at least two authenticators.'
+heroImage: "/images/articles/secure-authentication-beyond-passwords-hero.jpg"
+heroAlt: "Secure Authentication Beyond Passwords: An Architecture Guide: header illustration"
 ---
 
 Most authentication incidents are not cryptographic failures. They are architectural ones: a password store using a fast hash, a second factor that an attacker can relay in real time, a session that never expires, or a refresh token with no reuse detection. The primitives have been solved for years. The assembly is where systems break.
+
+![In this article: Store Passwords Like They Will Leak; Rank Factors by What They Resist; Why SMS and Push Keep Failing; FIDO2 and WebAuthn: Origin Binding Is the Whole Point; Passkeys, Sync, and Recovery; Sessions: The Control Plane Everyone Forgets; Token Lifetimes and Revocation Design](/images/articles/secure-authentication-beyond-passwords-outline.webp)
 
 The useful mental model is to stop thinking about "adding MFA" and start thinking about which specific attacks each control defeats. A time-based one-time password stops credential stuffing and stops offline password cracking from converting into account access. It does not stop a real-time phishing proxy, because the code is a shared secret the user can be tricked into typing into the wrong place. Only a factor cryptographically bound to the origin stops that, and only WebAuthn-class authenticators provide it.
 

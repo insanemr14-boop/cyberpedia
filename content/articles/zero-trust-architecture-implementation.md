@@ -23,9 +23,13 @@ faq:
     answer: 'Only when it is attested rather than self-reported. A device claiming disk encryption over an API is not evidence, and MDM compliance state or EDR heartbeat data is forgeable by an attacker with local administrator rights. A TPM 2.0 boot attestation, or a private key held in a TPM or secure enclave, is not.'
   - question: 'What order should a Zero Trust rollout follow?'
     answer: 'Inventory and observe flows first, because you cannot write policy for traffic you cannot see. Then consolidate identity on one provider with phishing-resistant MFA for administrators. Then put an identity-aware proxy in front of web applications, segment crown jewels by blast radius, push enforcement down to workloads, and finally close the loop with continuous evaluation.'
+heroImage: "/images/articles/zero-trust-architecture-implementation-hero.jpg"
+heroAlt: "Zero Trust Architecture: What NIST SP 800-207 Actually Requires: header illustration"
 ---
 
 Every vendor that sells a firewall, a proxy, an agent, or an identity broker now sells Zero Trust. Almost none of them sell an architecture. NIST Special Publication 800-207, published in August 2020, is roughly fifty pages of design principles and a logical component model. It names no products. Reading it end to end is the cheapest inoculation available against the marketing.
+
+![In this article: What SP 800-207 Actually Says; The PDP and PEP Model, Concretely; Identity-Driven Microsegmentation; Device Posture: The Half Nobody Finishes; A Phased Migration From a Flat Network; Where These Programs Go Wrong](/images/articles/zero-trust-architecture-implementation-outline.webp)
 
 The central claim of SP 800-207 is narrow and load-bearing: network location must stop being an input to authorization decisions. A packet arriving from 10.0.0.0/8 gets no more credit than one arriving from a coffee shop. Everything else in the document — the policy engine, the trust algorithm, per-session grants, continuous evaluation — follows from refusing to treat the corporate LAN as a credential.
 

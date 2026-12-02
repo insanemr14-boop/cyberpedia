@@ -22,9 +22,13 @@ faq:
     answer: 'Only if something verifies the signature. Signing in CI without enforcement at the deployment boundary produces signatures nobody checks, so pair it with an admission controller or deployment policy that refuses unsigned images. Reference artifacts by digest rather than tag as well, since tags are mutable and a signature over a tag proves nothing.'
   - question: 'How long should pull request CI take?'
     answer: 'Keep the total under ten minutes, and treat that as a security requirement rather than a developer convenience. Slow pipelines push teams to batch changes, batching produces large pull requests, and large pull requests get reviewed badly. Parallelise scan jobs, cache vulnerability databases, and move full-repository scans to a nightly schedule that feeds a backlog.'
+heroImage: "/images/articles/devsecops-shifting-security-left-hero.jpg"
+heroAlt: "Shift Left, Honestly: Security Controls in a CI/CD Pipeline: header illustration"
 ---
 
 "Shift left" started as a scheduling observation: defects found late cost more to fix than defects found early. It was true when it was said about testing and it remains true about security. Somewhere between the original insight and the current vendor market, it turned into a purchasing instruction — buy scanners, wire them into the pipeline, watch the dashboard go green.
+
+![In this article: What "Left" Actually Buys You; Stage Zero: The Developer Machine; Pre-Merge: What Belongs in Pull Request CI; Build Time: Images, SBOMs and Provenance; Post-Deploy: DAST and Runtime Feedback; Tuning Gates So Developers Do Not Route Around Them; Ownership and the Part Tooling Cannot Do](/images/articles/devsecops-shifting-security-left-outline.webp)
 
 That version fails in a predictable way. A team adds five scanners to pull request CI. Build time goes from four minutes to nineteen. The tools produce a combined few thousand findings against a codebase nobody has ever scanned. Nothing is triaged because nothing is prioritised. Within two sprints someone adds `continue-on-error: true` to unblock a release, and within two months every gate is advisory. The tooling is still installed. The security posture is unchanged and the pipeline is slower.
 

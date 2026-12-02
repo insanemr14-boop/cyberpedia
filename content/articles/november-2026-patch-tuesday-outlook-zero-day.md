@@ -21,9 +21,13 @@ faq:
     answer: 'Severity ratings describe the flaw in isolation. A leaked NTLMv2 hash can be relayed to other services or cracked offline, which turns a modest spoofing bug into an initial foothold. Active exploitation outranks the score when deciding what to patch first.'
   - question: 'What is the CISA deadline for this vulnerability?'
     answer: 'CISA added it to the Known Exploited Vulnerabilities catalog on 10 November 2026 with a remediation due date of 24 November 2026. That deadline binds US federal civilian agencies, and it is a sensible target for everyone else.'
+heroImage: "/images/articles/november-2026-patch-tuesday-outlook-zero-day-hero.jpg"
+heroAlt: "November 2026 Patch Tuesday: The Exploited Outlook Zero-Day and What to Patch First: header illustration"
 ---
 
 Microsoft's November 2026 Patch Tuesday, released on 10 November, is one of the largest on record. Coverage puts the total at just over a thousand vulnerabilities, with sources differing by one on the exact count (1,093 or 1,094) and agreeing on 63 rated Critical.
+
+![In this article: What is the exploited flaw?; Why does Windows-only patching miss it?; What should you patch first?; What reduces the risk beyond patching?; What should you look for in your logs?](/images/articles/november-2026-patch-tuesday-outlook-zero-day-outline.webp)
 
 Volume is not the story. One flaw in the release was already being exploited before the patch shipped, and the way it is fixed means many organizations will believe they are protected when they are not.
 

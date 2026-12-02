@@ -22,9 +22,13 @@ faq:
     answer: 'They are necessary but no longer sufficient. Double extortion means data is stolen before encryption, so the threat shifts from unavailability to publication. Backups also have to be immutable and credential-isolated, because backup infrastructure and hypervisor management planes are targeted specifically. A backup that has never been restored under time pressure is a hypothesis, not a control.'
   - question: 'Which initial access vectors do ransomware operators use most?'
     answer: 'Three dominate real intrusions: exploitation of internet-facing edge devices such as VPN concentrators and file transfer appliances, valid stolen credentials used against remote access lacking phishing-resistant MFA, and phishing or help-desk social engineering that resets MFA enrolment. Breaking the chain here is mostly asset inventory and patch cadence work rather than detection engineering.'
+heroImage: "/images/articles/ransomware-attack-lifecycle-explained-hero.jpg"
+heroAlt: "The Ransomware Kill Chain: Where Defenders Can Break It: header illustration"
 ---
 
 Encryption is the last thing that happens. By the time ransom notes land on desktops and file shares stop resolving, the operator has usually been inside the environment for days or weeks. They have already read the cyber insurance policy and copied the finance department's file share to a cloud storage bucket. They have already deleted the backups. The encryption event is not the attack. It is the invoice.
+
+![In this article: Ransomware Is an Operation, Not a Payload; Initial Access: The Broker Economy; Foothold to Domain: Execution, Persistence, Escalation; Discovery and Lateral Movement; Exfiltration Before Encryption; Deployment, Impact, and the Extortion Phase; Where the Chain Actually Breaks](/images/articles/ransomware-attack-lifecycle-explained-outline.webp)
 
 That distinction matters because it determines where defensive budget should go. Every stage before encryption is noisy, slow, and heavily dependent on legitimate administrative tooling that generates telemetry. The encryption stage is fast, automated, and effectively undetectable in time to matter — a modern locker can process a mid-size file server faster than a [SOC](/articles/building-a-security-operations-center/) analyst can triage the first alert. Organizations that plan exclusively for "the ransomware event" are planning for the one phase of the operation where they have no leverage left.
 

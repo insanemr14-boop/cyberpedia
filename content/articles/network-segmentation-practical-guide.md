@@ -22,9 +22,13 @@ faq:
     answer: 'Blocking workstation-to-workstation traffic on SMB port 445, RDP port 3389, WinRM ports 5985 and 5986, and SSH port 22 delivers more risk reduction per hour of effort than any other segmentation work. Normal users have no reason to open a share or a remote desktop session on a colleague machine. Scope exceptions to named management servers.'
   - question: 'How do you roll out segmentation without breaking production?'
     answer: 'Deploy rules in log-only or permit-and-log mode and run them for a full business cycle of at least a month so month-end processing appears. Move one segment at a time, starting with guest Wi-Fi or IoT. Never renumber and filter in the same change, write the rollback before the change, and give every exception an expiry date.'
+heroImage: "/images/articles/network-segmentation-practical-guide-hero.jpg"
+heroAlt: "Network Segmentation: A Practical Guide for Small Teams: header illustration"
 ---
 
 Most networks in small and mid-sized organizations are flat by accident. Someone stood up a /16, everything got an address, and it worked. Then the company grew, the CCTV recorder and the accounting server and the guest Wi-Fi all landed in the same broadcast domain, and now a single compromised laptop can reach every device the organization owns.
+
+![In this article: VLANs, Subnets, and Microsegmentation Are Different Things; Choose Boundaries by Blast Radius; Writing Rules That Survive Review; East-West Traffic Is the Part That Matters; Jump Hosts, Done Properly; Rolling Out Without Breaking Production](/images/articles/network-segmentation-practical-guide-outline.webp)
 
 Segmentation is the cheapest structural control available for that problem, and it is routinely deferred because the first attempt broke printing. That is a real risk, and the way to manage it is not to segment everything at once. It is to pick a small number of boundaries that materially reduce blast radius, roll them out in logging mode, and only then enforce.
 
