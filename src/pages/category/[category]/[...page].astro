@@ -12,7 +12,7 @@ export const getStaticPaths = (async ({ paginate }) => {
     const inCategory = articles.filter((a) => a.data.category === category.slug);
     return paginate(inCategory, {
       params: { category: category.slug },
-      // `total` is the count across the whole category, not just this page —
+      // `total` is the count across the whole category, not just this page
       // the indexing decision is about the category, not the pagination slice.
       props: { category, total: inCategory.length },
       pageSize: SITE.pagination.categoryPerPage,

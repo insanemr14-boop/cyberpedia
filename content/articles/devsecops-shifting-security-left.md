@@ -26,7 +26,7 @@ heroImage: "/images/articles/devsecops-shifting-security-left-hero.jpg"
 heroAlt: "Shift Left, Honestly: Security Controls in a CI/CD Pipeline: header illustration"
 ---
 
-"Shift left" started as a scheduling observation: defects found late cost more to fix than defects found early. It was true when it was said about testing and it remains true about security. Somewhere between the original insight and the current vendor market, it turned into a purchasing instruction — buy scanners, wire them into the pipeline, watch the dashboard go green.
+"Shift left" started as a scheduling observation: defects found late cost more to fix than defects found early. It was true when it was said about testing and it remains true about security. Somewhere between the original insight and the current vendor market, it turned into a purchasing instruction: buy scanners, wire them into the pipeline, watch the dashboard go green.
 
 ![In this article: What "Left" Actually Buys You; Stage Zero: The Developer Machine; Pre-Merge: What Belongs in Pull Request CI; Build Time: Images, SBOMs and Provenance; Post-Deploy: DAST and Runtime Feedback; Tuning Gates So Developers Do Not Route Around Them; Ownership and the Part Tooling Cannot Do](/images/articles/devsecops-shifting-security-left-outline.webp)
 
@@ -40,7 +40,7 @@ The value of moving a check earlier is not that the finding is cheaper to fix in
 
 That framing gives you a decision rule for every proposed gate. A check belongs earlier if it is fast, deterministic, and produces findings the author can act on without external context. A check belongs later if it needs a running application, cross-service state, or a human risk decision.
 
-> A security gate has exactly one job: to stop a change that a developer would agree should be stopped. Every finding that fails that test is not a control, it is a tax — and taxes get evaded.
+> A security gate has exactly one job: to stop a change that a developer would agree should be stopped. Every finding that fails that test is not a control, it is a tax: and taxes get evaded.
 
 ## Stage Zero: The Developer Machine
 
@@ -70,13 +70,13 @@ repos:
       - id: check-merge-conflict
 ```
 
-Two things make this stick. First, install it via a repository bootstrap script so nobody has to remember. Second, run the identical checks server-side in CI, because local hooks are advisory by nature — a developer can skip them, and the CI run is what makes the control real. Local hooks are for speed; CI is for enforcement.
+Two things make this stick. First, install it via a repository bootstrap script so nobody has to remember. Second, run the identical checks server-side in CI, because local hooks are advisory by nature: a developer can skip them, and the CI run is what makes the control real. Local hooks are for speed; CI is for enforcement.
 
 ## Pre-Merge: What Belongs in Pull Request CI
 
 This is the contested stage. Everything wants to live here and not everything should.
 
-**Secret scanning** belongs here unconditionally and should block. Scan the full diff range of the pull request, not just the tip commit, because secrets get introduced and then rewritten within a branch. Findings are near-deterministic when you scan for high-entropy strings matched against known provider formats — an AWS access key ID, a Slack token, a private key header. Verified-secret modes, which test whether a candidate credential actually authenticates, cut false positives close to zero and are worth enabling.
+**Secret scanning** belongs here unconditionally and should block. Scan the full diff range of the pull request, not just the tip commit, because secrets get introduced and then rewritten within a branch. Findings are near-deterministic when you scan for high-entropy strings matched against known provider formats: an AWS access key ID, a Slack token, a private key header. Verified-secret modes, which test whether a candidate credential actually authenticates, cut false positives close to zero and are worth enabling.
 
 **SAST** belongs here, but scoped to changed files by default and to high-confidence rule sets only. Running a full-repository deep taint analysis on every pull request is how you get nineteen-minute builds. Run the incremental, diff-aware mode in PR CI and reserve the full scan for a nightly or weekly job whose findings go to a backlog rather than a merge gate.
 
@@ -160,7 +160,7 @@ jobs:
 
 Note that everything references the image by digest, never by tag. Tags are mutable; a signature over a tag proves nothing. This is the single most common implementation error in artifact signing.
 
-Signing is only half the control. The other half is enforcement at the deployment boundary — an admission controller or deployment policy that refuses unsigned images. Without that, you have produced signatures nobody verifies.
+Signing is only half the control. The other half is enforcement at the deployment boundary: an admission controller or deployment policy that refuses unsigned images. Without that, you have produced signatures nobody verifies.
 
 ## Post-Deploy: DAST and Runtime Feedback
 
@@ -168,7 +168,7 @@ DAST earns its place against a deployed staging environment, ideally driven by y
 
 Treat DAST output as ticket-generating, never merge-blocking. Runs are long, results vary between executions, and a flaky gate on the critical path to production will be disabled within a month.
 
-Runtime signals close the loop in the other direction. Production telemetry — which packages are actually loaded, which endpoints receive traffic, which service accounts are used — is the highest-fidelity input you have for prioritising everything upstream. A critical vulnerability in a library that is present in the image but never loaded at runtime is a genuinely lower priority than a medium one in a request-handling path. Feeding that back into SCA triage is what separates mature programmes from noisy ones.
+Runtime signals close the loop in the other direction. Production telemetry (which packages are actually loaded, which endpoints receive traffic, which service accounts are used) is the highest-fidelity input you have for prioritising everything upstream. A critical vulnerability in a library that is present in the image but never loaded at runtime is a genuinely lower priority than a medium one in a request-handling path. Feeding that back into SCA triage is what separates mature programmes from noisy ones.
 
 ## Tuning Gates So Developers Do Not Route Around Them
 
@@ -188,7 +188,7 @@ False-positive fatigue is not a tooling problem you can buy your way out of. It 
 
 ## Ownership and the Part Tooling Cannot Do
 
-The pipeline enforces decisions; it does not make them. Threat modelling at design time still catches the class of problem no scanner detects — missing authorisation checks between tenants, a workflow that lets a user escalate their own role, a webhook without signature verification. Those are logic flaws, and every scanner on the market is structurally blind to them.
+The pipeline enforces decisions; it does not make them. Threat modelling at design time still catches the class of problem no scanner detects: missing authorisation checks between tenants, a workflow that lets a user escalate their own role, a webhook without signature verification. Those are logic flaws, and every scanner on the market is structurally blind to them.
 
 The organisational pattern that works is embedding: a named security contact per team who reviews design documents, owns the tuning of that team's gates, and has an escalation path into the central security function. Central teams own the platform, the baseline policy, and the exception process. Product teams own their findings. Security findings that sit in a central queue with no owning engineer do not get fixed.
 

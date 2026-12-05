@@ -77,7 +77,7 @@ def check_password(store, user_id: str, password: str) -> bool:
     return True
 ```
 
-If Argon2id is unavailable, scrypt with N of at least 2^17, r of 8 and p of 1 is the next choice. bcrypt remains acceptable at a work factor of 10 or higher, with one caveat that catches teams repeatedly: bcrypt truncates input at 72 bytes. Pre-hashing with SHA-256 to lift that limit introduces a null-byte truncation hazard unless the digest is base64-encoded first. PBKDF2-HMAC-SHA256 is the FIPS-compatible fallback and needs on the order of 600,000 iterations to be worth deploying — it is not memory-hard, so it buys the least per unit of server cost.
+If Argon2id is unavailable, scrypt with N of at least 2^17, r of 8 and p of 1 is the next choice. bcrypt remains acceptable at a work factor of 10 or higher, with one caveat that catches teams repeatedly: bcrypt truncates input at 72 bytes. Pre-hashing with SHA-256 to lift that limit introduces a null-byte truncation hazard unless the digest is base64-encoded first. PBKDF2-HMAC-SHA256 is the FIPS-compatible fallback and needs on the order of 600,000 iterations to be worth deploying: it is not memory-hard, so it buys the least per unit of server cost.
 
 Two rules that matter more than parameter tuning. Check candidate passwords against a breached-password corpus at registration and at change time, using a k-anonymity range query so the full credential never leaves your boundary. And drop composition rules and scheduled rotation: both push users toward predictable transformations, and modern guidance from NIST SP 800-63B has moved away from them in favour of length, blocklists and compromise-triggered rotation.
 
@@ -104,7 +104,7 @@ The step change happens between push-with-number-matching and WebAuthn. Everythi
 
 SMS one-time passcodes fail in three independent ways, and fixing any one does not help. Number portability and carrier support processes allow an attacker to move a phone number to a device they control, which is a social engineering attack against a call centre, not an attack against your application. The SS7 signalling network permits message interception under conditions that are not within your control. And any real-time phishing proxy simply asks the victim for the code and replays it inside the attacker's own session before it expires.
 
-Push approvals remove the transcription step, which removes the naive relay, but introduce a human failure mode instead: a user receiving repeated prompts at inconvenient hours eventually approves one to make them stop. Number matching — showing a digit sequence on the login screen that the user must select in the app — makes accidental approval much harder and is the minimum bar for any push deployment. It does not make push phishing resistant, because a proxy can display the number to the victim on the fake page.
+Push approvals remove the transcription step, which removes the naive relay, but introduce a human failure mode instead: a user receiving repeated prompts at inconvenient hours eventually approves one to make them stop. Number matching, showing a digit sequence on the login screen that the user must select in the app, makes accidental approval much harder and is the minimum bar for any push deployment. It does not make push phishing resistant, because a proxy can display the number to the victim on the fake page.
 
 TOTP is a meaningful improvement over SMS because the shared secret sits in the user's possession rather than in a carrier's routing infrastructure, and because there is no delivery channel to intercept. Its ceiling is the same: a 30-second code entered on the wrong site is an authenticated session for whoever controls that site. Deploy TOTP broadly if you must, but do not describe it internally as phishing resistant.
 
@@ -112,7 +112,7 @@ TOTP is a meaningful improvement over SMS because the shared secret sits in the 
 
 WebAuthn is a public-key protocol with one property that makes it categorically different: the browser, not the user, decides which credential is eligible, and it decides based on the origin of the page making the request.
 
-At registration the authenticator generates a key pair scoped to a relying party identifier — an eTLD+1 domain such as `example.com`. The public key goes to your server. The private key never leaves the authenticator. At authentication the browser will only offer credentials whose relying party ID matches the current page's origin, and it stamps the actual origin into the signed client data. Your server verifies the signature over that client data and rejects anything where the origin does not match.
+At registration the authenticator generates a key pair scoped to a relying party identifier: an eTLD+1 domain such as `example.com`. The public key goes to your server. The private key never leaves the authenticator. At authentication the browser will only offer credentials whose relying party ID matches the current page's origin, and it stamps the actual origin into the signed client data. Your server verifies the signature over that client data and rejects anything where the origin does not match.
 
 The consequence is that a phishing site at a lookalike domain cannot obtain a usable assertion. The browser will not surface the credential, and if an attacker relays a challenge to the real site, the signature produced will carry the phishing origin and fail verification. There is no code for the user to transcribe and therefore no human decision to exploit.
 
@@ -143,13 +143,13 @@ if (stored.signCount > 0 && next <= stored.signCount) {
 await updateCounter(stored.credentialId, next);
 ```
 
-Two implementation details cause most real deployment problems. First, `expectedOrigin` must be an exact match against a fixed list; accepting a suffix match reintroduces the vulnerability the protocol exists to remove. Second, `requireUserVerification: true` is what makes the credential a genuine two-factor authenticator — user presence alone proves someone touched the key, not that it was the enrolled human.
+Two implementation details cause most real deployment problems. First, `expectedOrigin` must be an exact match against a fixed list; accepting a suffix match reintroduces the vulnerability the protocol exists to remove. Second, `requireUserVerification: true` is what makes the credential a genuine two-factor authenticator, user presence alone proves someone touched the key, not that it was the enrolled human.
 
 ## Passkeys, Sync, and Recovery
 
 A passkey is a discoverable WebAuthn credential: the authenticator stores enough state to present the account without the server first supplying a credential identifier, which is what allows a passwordless login flow with no username step. The security properties on the wire are identical to any other WebAuthn credential.
 
-What changes is where the private key lives. Synced passkeys are backed up and distributed across a user's devices by a platform or [password manager](/articles/password-managers-enterprise-guide/) sync fabric, encrypted end to end. Device-bound passkeys never leave the hardware. Synced credentials solve the single largest obstacle to hardware-based authentication — losing the device means losing the account — but they move part of your account security onto the sync provider account and, critically, onto that provider's own recovery process.
+What changes is where the private key lives. Synced passkeys are backed up and distributed across a user's devices by a platform or [password manager](/articles/password-managers-enterprise-guide/) sync fabric, encrypted end to end. Device-bound passkeys never leave the hardware. Synced credentials solve the single largest obstacle to hardware-based authentication, losing the device means losing the account, but they move part of your account security onto the sync provider account and, critically, onto that provider's own recovery process.
 
 For consumer products that trade-off is almost always correct: the realistic alternative is a password plus SMS. For administrator and privileged workforce accounts, require device-bound credentials and register at least two, so loss of one authenticator is an inconvenience rather than an escalation to a helpdesk recovery flow.
 
@@ -173,26 +173,26 @@ res.cookie('__Host-sid', sessionId, {
 
 Regenerate the session identifier at every privilege transition: on login, on step-up authentication, on role change. This is what closes session fixation, where an attacker plants a known identifier before the victim authenticates. Never place a session identifier in a URL, where it lands in referrer headers, proxy logs and shared links.
 
-Run two independent clocks. An idle timeout — typically 15 to 30 minutes for sensitive applications, longer for low-risk consumer contexts — bounds exposure on an unattended device. An absolute lifetime, measured in hours or a small number of days, bounds how long a stolen session remains useful regardless of activity. Only the absolute clock limits a genuinely stolen cookie, because the attacker generates activity.
+Run two independent clocks. An idle timeout (typically 15 to 30 minutes for sensitive applications, longer for low-risk consumer contexts) bounds exposure on an unattended device. An absolute lifetime, measured in hours or a small number of days, bounds how long a stolen session remains useful regardless of activity. Only the absolute clock limits a genuinely stolen cookie, because the attacker generates activity.
 
-Bind the session to properties that should not change mid-session and re-authenticate when they do. A dramatic change in source network or a change in user agent family is weak evidence on its own, but it is reasonable grounds for a step-up challenge before a high-value action. Require fresh authentication — not just a valid session — before password change, MFA enrolment changes, payment details, and administrative operations.
+Bind the session to properties that should not change mid-session and re-authenticate when they do. A dramatic change in source network or a change in user agent family is weak evidence on its own, but it is reasonable grounds for a step-up challenge before a high-value action. Require fresh authentication, not just a valid session, before password change, MFA enrolment changes, payment details, and administrative operations.
 
 ## Token Lifetimes and Revocation Design
 
 For API and delegated access, the design question is how long a stolen bearer token stays valid and what tells you it was stolen.
 
-Access tokens should be short-lived: minutes, not hours. If they are JWTs validated locally by resource servers, you have accepted that revocation is not instant, and the lifetime is your revocation window. Keep it small enough that the window is acceptable, and expose an introspection or denylist path for the cases that matter — logout, credential compromise, employee offboarding.
+Access tokens should be short-lived: minutes, not hours. If they are JWTs validated locally by resource servers, you have accepted that revocation is not instant, and the lifetime is your revocation window. Keep it small enough that the window is acceptable, and expose an introspection or denylist path for the cases that matter: logout, credential compromise, employee offboarding.
 
 Refresh tokens carry the long-lived risk and need rotation with reuse detection. Issue a new refresh token on every exchange, invalidate the previous one, and treat presentation of an already-used refresh token as a compromise signal that revokes the entire token family for that session. That single mechanism converts undetectable long-term theft into a detectable event.
 
-Use PKCE (RFC 7636) on every OAuth authorization code flow, including confidential clients — OAuth 2.1 makes this the default rather than a mobile-specific mitigation. Redirect URI matching must be exact string comparison against registered values; wildcard and prefix matching is a recurring source of token leakage. For high-value APIs, move beyond bearer semantics entirely with sender-constrained tokens: DPoP (RFC 9449) binds the token to a client-held key via a proof header, and mutual-TLS client certificate binding (RFC 8705) achieves the same at the transport layer. A sender-constrained token stolen from a log is useless without the corresponding private key.
+Use PKCE (RFC 7636) on every OAuth authorization code flow, including confidential clients: OAuth 2.1 makes this the default rather than a mobile-specific mitigation. Redirect URI matching must be exact string comparison against registered values; wildcard and prefix matching is a recurring source of token leakage. For high-value APIs, move beyond bearer semantics entirely with sender-constrained tokens: DPoP (RFC 9449) binds the token to a client-held key via a proof header, and mutual-TLS client certificate binding (RFC 8705) achieves the same at the transport layer. A sender-constrained token stolen from a log is useless without the corresponding private key.
 
 Finally, make authentication observable. Emit structured events for every login success and failure, MFA enrolment and removal, recovery attempt, session revocation and refresh token reuse detection, with account and source context, into off-host append-only storage. Refresh token reuse and MFA de-enrolment are two of the highest-signal detections available in an identity system, and both are cheap to implement at the point where the decision is already being made.
 
 ## Key Takeaways
 
 - Use Argon2id with the highest memory cost your login tier can absorb (around 19 MiB, 2 iterations, 1 lane as a floor), fall back to scrypt or bcrypt at cost 10 or more, and rehash transparently when parameters change.
-- Rank factors by what they resist. Every shared-secret factor — SMS, email, TOTP, plain push — falls to a real-time phishing proxy; only WebAuthn-class credentials are origin-bound and therefore phishing resistant.
+- Rank factors by what they resist. Every shared-secret factor (SMS, email, TOTP, plain push) falls to a real-time phishing proxy; only WebAuthn-class credentials are origin-bound and therefore phishing resistant.
 - WebAuthn's security rests on exact origin matching and a server-generated single-use challenge; accepting suffix matches or skipping user verification discards the guarantee.
 - Synced passkeys are the right consumer default; require device-bound credentials with a registered backup for administrators, and never let a weak recovery flow undercut a strong credential.
 - Prefer opaque server-side sessions with `__Host-` prefixed cookies, regenerate the identifier at every privilege change, and run idle and absolute timeouts independently.

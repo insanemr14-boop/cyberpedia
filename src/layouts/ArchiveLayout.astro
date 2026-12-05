@@ -32,7 +32,7 @@ interface Props {
   eyebrow?: string;
   emptyMessage?: string;
   /**
-   * Force noindex regardless of pagination — used for archives too thin to be
+   * Force noindex regardless of pagination: used for archives too thin to be
    * worth indexing. Links are still followed, so equity reaches the articles.
    */
   noindex?: boolean;
@@ -75,7 +75,7 @@ const next = currentPage < lastPage ? `${canonicalBase}/${currentPage + 1}/` : u
 ---
 
 <BaseLayout
-  title={currentPage > 1 ? `${title} — Page ${currentPage}` : title}
+  title={currentPage > 1 ? `${title}, Page ${currentPage}` : title}
   description={description}
   noindex={noindex}
   prev={prev}

@@ -11,8 +11,8 @@ import { AUTHOR_SLUGS } from './config/authors';
  * application code.
  *
  * Validation philosophy: fail the build on anything that would produce a
- * *broken page* (missing title, unknown category, bad date). Warn — via
- * `npm run seo:check` — on anything that is merely *suboptimal* (a meta
+ * *broken page* (missing title, unknown category, bad date). Warn: via
+ * `npm run seo:check`: on anything that is merely *suboptimal* (a meta
  * description outside the ideal 70-160 character window). A publication should
  * not lose a deploy because a description ran three characters long.
  */

@@ -37,7 +37,7 @@ Allow: /
 User-agent: CCBot
 Allow: /
 
-# Aggressive commercial SEO crawlers — no benefit to us, real bandwidth cost.
+# Aggressive commercial SEO crawlers: no benefit to us, real bandwidth cost.
 User-agent: AhrefsBot
 Crawl-delay: 10
 

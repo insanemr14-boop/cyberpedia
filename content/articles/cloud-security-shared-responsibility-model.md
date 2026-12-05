@@ -62,7 +62,7 @@ Platform services are where the model gets genuinely confusing, because the boun
 
 Take a managed relational database. The provider runs the host, the storage layer, backups, failover and the engine binaries. You still own the parameter group and whether the instance is reachable from the internet. You own whether encryption at rest is enabled at creation time, which usually cannot be switched on later without a snapshot restore. You also own which database users exist, what privileges they hold, and whether TLS is enforced on connections.
 
-Serverless compute narrows it further but never to zero. The provider patches the execution environment; you choose the runtime version, and when that runtime reaches end of support you are the one who must migrate. Your function's dependency tree is entirely yours. So is the execution role, which is where most serverless privilege escalation begins — a function that needs to read one queue but was granted a managed policy covering an entire service.
+Serverless compute narrows it further but never to zero. The provider patches the execution environment; you choose the runtime version, and when that runtime reaches end of support you are the one who must migrate. Your function's dependency tree is entirely yours. So is the execution role, which is where most serverless privilege escalation begins: a function that needs to read one queue but was granted a managed policy covering an entire service.
 
 Container platforms are the sharpest example. On a managed [Kubernetes](/articles/kubernetes-security-hardening-guide/) service the provider runs and patches the control plane and etcd. You own node pools, the container images, RBAC bindings, network policy, admission control, and secrets handling. The control plane being managed does very little to make the cluster secure.
 
@@ -70,7 +70,7 @@ Container platforms are the sharpest example. On a managed [Kubernetes](/article
 |---|---|---|---|
 | Physical and hypervisor | Provider | Provider | Provider |
 | Guest OS and kernel patching | Customer | Provider | Provider |
-| Runtime and engine version | Customer | Shared — provider patches, customer selects and migrates | Provider |
+| Runtime and engine version | Customer | Shared: provider patches, customer selects and migrates | Provider |
 | Application code and dependencies | Customer | Customer | Provider |
 | Network exposure and firewalling | Customer | Customer (endpoint config, private link) | Customer (tenant restrictions, IP policy) |
 | Identity and access management | Customer | Customer | Customer |
@@ -94,7 +94,7 @@ The three providers describe the same model, but their defaults and enforcement 
 
 **Azure** centres governance on Azure Policy and management groups, with Microsoft Entra ID as the identity plane spanning both cloud resources and Microsoft 365. Storage accounts created recently default to disallowing anonymous blob access, but the Activity Log only retains ninety days unless you configure a diagnostic setting to export it. Azure's distinctive risk is the breadth of Entra ID roles: a Global Administrator or Privileged Role Administrator assignment reaches across resources and productivity data simultaneously, which makes least privilege and Privileged Identity Management non-optional rather than nice to have.
 
-**Google Cloud** adds the language of "shared fate" — the provider actively pushing secure defaults and blueprints rather than merely drawing a line. Its most useful primitive is the Organization Policy constraint, which enforces posture declaratively across the resource hierarchy. Constraints like `constraints/storage.publicAccessPrevention`, `constraints/iam.disableServiceAccountKeyCreation` and `constraints/compute.requireOsLogin` prevent entire misconfiguration classes rather than detecting them after the fact. On logging, Admin Activity audit logs are on by default at no cost, but Data Access logs are largely off by default, which is precisely the category you need when investigating whether data was read.
+**Google Cloud** adds the language of "shared fate": the provider actively pushing secure defaults and blueprints rather than merely drawing a line. Its most useful primitive is the Organization Policy constraint, which enforces posture declaratively across the resource hierarchy. Constraints like `constraints/storage.publicAccessPrevention`, `constraints/iam.disableServiceAccountKeyCreation` and `constraints/compute.requireOsLogin` prevent entire misconfiguration classes rather than detecting them after the fact. On logging, Admin Activity audit logs are on by default at no cost, but Data Access logs are largely off by default, which is precisely the category you need when investigating whether data was read.
 
 ## The Gaps Teams Consistently Miss
 
@@ -193,7 +193,7 @@ Beyond individual resources, a few checklist items are worth making permanent. S
 
 The productive reframing is to stop treating the diagram as a description and start treating it as a contract with acceptance criteria. For each service you consume, write down three things: what the provider commits to, what you must configure, and how you verify it continuously. That third column is what converts a slide into a control.
 
-Policy-as-code is the mechanism. Organization Policy constraints on GCP, Azure Policy with deny effects, and SCPs plus AWS Config rules give you enforcement at a scope no individual engineer can bypass. Cloud security posture management tooling then covers the residue — the drift between what your guardrails prevent and what your standard requires.
+Policy-as-code is the mechanism. Organization Policy constraints on GCP, Azure Policy with deny effects, and SCPs plus AWS Config rules give you enforcement at a scope no individual engineer can bypass. Cloud security posture management tooling then covers the residue: the drift between what your guardrails prevent and what your standard requires.
 
 None of this removes responsibility. It just makes the responsibility legible, testable and hard to forget between quarterly audits.
 

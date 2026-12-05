@@ -27,7 +27,7 @@ heroImage: "/images/articles/kubernetes-security-hardening-guide-hero.jpg"
 heroAlt: "Kubernetes Hardening: RBAC, Pod Security and Network Policy: header illustration"
 ---
 
-A freshly provisioned Kubernetes cluster is a flat network. Every pod can reach every other pod, every workload runs with a mounted service account token, and the default namespace places no limits on what a container may request from the kernel. That is not a criticism of the project — Kubernetes ships permissive defaults because it is a platform, and platforms that break on first use do not get adopted. But it means the security posture of your cluster is entirely a function of what you added after `kubectl create cluster` returned.
+A freshly provisioned Kubernetes cluster is a flat network. Every pod can reach every other pod, every workload runs with a mounted service account token, and the default namespace places no limits on what a container may request from the kernel. That is not a criticism of the project: Kubernetes ships permissive defaults because it is a platform, and platforms that break on first use do not get adopted. But it means the security posture of your cluster is entirely a function of what you added after `kubectl create cluster` returned.
 
 ![In this article: RBAC Done Properly; Pod Security Standards and Workload Constraints; Network Policy: Default Deny Is the Only Sane Baseline; Secrets, and What the API Server Actually Protects; Admission Control and Image Provenance; Runtime Security and the Control Plane Surface](/images/articles/kubernetes-security-hardening-guide-outline.webp)
 
@@ -43,7 +43,7 @@ The verbs to treat as privileged are `escalate`, `bind` and `impersonate`. `esca
 
 Beyond those, a set of ordinary-looking permissions confer effective namespace ownership. `create` on pods lets a principal schedule a pod that mounts any secret in the namespace and runs as any service account in it. `create` on `pods/exec` gives a shell in any running container. `create` on `pods/ephemeralcontainers` gives the same thing through a different door. `get` on secrets is direct credential theft. Treat all of these as tier-one permissions requiring the same review as cluster-admin.
 
-Here is what a least-privilege role for an application actually looks like — narrow verbs, named resources, no wildcards anywhere:
+Here is what a least-privilege role for an application actually looks like: narrow verbs, named resources, no wildcards anywhere:
 
 ```yaml
 apiVersion: rbac.authorization.k8s.io/v1
@@ -181,13 +181,13 @@ spec:
           emptyDir: {}
 ```
 
-Two details worth calling out. The image is referenced by digest, not tag — a tag can be repointed at different content, so tag-based deployment gives you no integrity guarantee. And `readOnlyRootFilesystem: true` requires an explicit writable mount for anything the process needs to write, which is why the `emptyDir` for `/tmp` is there.
+Two details worth calling out. The image is referenced by digest, not tag: a tag can be repointed at different content, so tag-based deployment gives you no integrity guarantee. And `readOnlyRootFilesystem: true` requires an explicit writable mount for anything the process needs to write, which is why the `emptyDir` for `/tmp` is there.
 
 ## Network Policy: Default Deny Is the Only Sane Baseline
 
 Kubernetes networking is flat by default. Any pod can open a connection to any other pod in any namespace, and to anything the node can reach. That single property converts a compromised frontend container into a scanner with access to your entire internal service mesh.
 
-NetworkPolicy fixes it, but only if your CNI plugin implements it. Calico, Cilium, Antrea and the managed policy engines in EKS, AKS and GKE all do. If your CNI does not, NetworkPolicy objects are accepted by the API server and silently ignored — a failure mode worth testing explicitly rather than assuming.
+NetworkPolicy fixes it, but only if your CNI plugin implements it. Calico, Cilium, Antrea and the managed policy engines in EKS, AKS and GKE all do. If your CNI does not, NetworkPolicy objects are accepted by the API server and silently ignored: a failure mode worth testing explicitly rather than assuming.
 
 > A NetworkPolicy that is accepted but not enforced looks identical to one that works. Verify enforcement by actually attempting a connection that should be blocked, not by confirming the object exists.
 
@@ -249,7 +249,7 @@ spec:
 
 The DNS policy is the step teams skip. Applying default-deny egress without it breaks name resolution cluster-wide in that namespace, the rollout gets reverted, and network policy gets written off as too disruptive.
 
-Egress restriction is where most of the security value lives. Ingress control limits [lateral movement](/articles/network-segmentation-practical-guide/); egress control limits data exfiltration and command-and-control. Also block pod egress to the cloud instance metadata endpoint at `169.254.169.254` — reaching it from a pod is a well-known path to node-level cloud credentials on clusters that have not adopted workload identity federation.
+Egress restriction is where most of the security value lives. Ingress control limits [lateral movement](/articles/network-segmentation-practical-guide/); egress control limits data exfiltration and command-and-control. Also block pod egress to the cloud instance metadata endpoint at `169.254.169.254`: reaching it from a pod is a well-known path to node-level cloud credentials on clusters that have not adopted workload identity federation.
 
 ## Secrets, and What the API Server Actually Protects
 
@@ -265,7 +265,7 @@ Prefer mounting secrets as projected volumes over environment variables. Environ
 
 RBAC governs who may act. Admission control governs what the resulting object may contain, and it is where policy that spans multiple fields belongs.
 
-Kubernetes now ships ValidatingAdmissionPolicy, a CEL-based in-tree mechanism that handles a large share of common rules without an external webhook — and without the availability risk that a failing webhook introduces. Policy engines like Kyverno and Gatekeeper remain valuable for mutation, cross-object lookups, and signature verification.
+Kubernetes now ships ValidatingAdmissionPolicy, a CEL-based in-tree mechanism that handles a large share of common rules without an external webhook: and without the availability risk that a failing webhook introduces. Policy engines like Kyverno and Gatekeeper remain valuable for mutation, cross-object lookups, and signature verification.
 
 ```yaml
 apiVersion: admissionregistration.k8s.io/v1
@@ -288,7 +288,7 @@ spec:
       message: "Images must come from ghcr.io/acme and be pinned by digest."
 ```
 
-Layer signature verification on top. Signing images in CI without verifying them at admission produces signatures nobody checks. Kyverno's `verifyImages` rule and the Sigstore policy-controller both enforce that an image carries a valid signature from your expected CI identity before the pod is admitted — which is what actually blocks a tampered or substituted image from running.
+Layer signature verification on top. Signing images in CI without verifying them at admission produces signatures nobody checks. Kyverno's `verifyImages` rule and the Sigstore policy-controller both enforce that an image carries a valid signature from your expected CI identity before the pod is admitted: which is what actually blocks a tampered or substituted image from running.
 
 Set `failurePolicy: Fail` for security-relevant policies, but scope `matchConstraints` to exclude `kube-system` and your policy engine's own namespace. A fail-closed webhook that also governs the components required to recover the cluster is a well-documented way to lock yourself out.
 
@@ -298,7 +298,7 @@ Admission control validates intent at deploy time. Runtime detection catches wha
 
 Pair it with API server audit logging. A restrictive audit policy that records secret access, RBAC changes, exec into pods, and all `create` operations at `RequestResponse` level gives you the forensic record you will need. On managed clusters, verify that audit logs are exported to a destination outside the cluster's own blast radius rather than left at the provider default.
 
-Some control plane items remain yours even on managed offerings. Restrict the public API server endpoint to known CIDR ranges, or make it private entirely. Make sure the kubelet rejects anonymous requests and uses webhook authorization. Keep the NodeRestriction admission plugin enabled, so a compromised kubelet cannot modify other nodes' objects, and disable any read-only kubelet port. On self-managed clusters add mutual TLS between control plane components, etcd client certificate authentication, and network isolation so nothing but the API server can reach etcd — direct etcd access is unauthenticated cluster-admin with respect to your data.
+Some control plane items remain yours even on managed offerings. Restrict the public API server endpoint to known CIDR ranges, or make it private entirely. Make sure the kubelet rejects anonymous requests and uses webhook authorization. Keep the NodeRestriction admission plugin enabled, so a compromised kubelet cannot modify other nodes' objects, and disable any read-only kubelet port. On self-managed clusters add mutual TLS between control plane components, etcd client certificate authentication, and network isolation so nothing but the API server can reach etcd: direct etcd access is unauthenticated cluster-admin with respect to your data.
 
 Finally, keep node images current. Container escapes are rare but real, and they overwhelmingly depend on unpatched kernel or container runtime versions. Managed node group auto-upgrade combined with a pod disruption budget on your critical workloads makes this routine rather than an event.
 

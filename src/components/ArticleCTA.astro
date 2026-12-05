@@ -7,12 +7,12 @@
  * receive essentially all of the search traffic asked the reader for nothing.
  *
  * Three visible fields, deliberately. Every extra field costs conversions, and
- * the qualifying conversation happens by email afterwards — the form only has
+ * the qualifying conversation happens by email afterwards: the form only has
  * to be worth an email address, not replace the sales call.
  *
  * Posts natively to the shared RioCloud lead worker, exactly as LeadForm does.
  * A native POST is not subject to CORS, but it IS subject to `form-action` in
- * the CSP, which must list the worker origin — see public/_headers.
+ * the CSP, which must list the worker origin: see public/_headers.
  */
 import { SITE, LEAD } from '../config/site.config';
 
@@ -50,9 +50,9 @@ const label = 'block text-sm font-semibold text-[var(--text)]';
     {/* Attribution: which article produced this lead. Without it every lead
         arrives as "someone, somewhere" and no article can be credited. */}
     <input type="hidden" name="source" value={path} />
-    <input type="hidden" name="subject" value={`${LEAD.subject} — ${title}`} />
+    <input type="hidden" name="subject" value={`${LEAD.subject}: ${title}`} />
 
-    {/* Honeypot — hidden from people, irresistible to bots. */}
+    {/* Honeypot: hidden from people, irresistible to bots. */}
     <div class="absolute left-[-9999px]" aria-hidden="true">
       <label>Leave this field empty<input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
     </div>

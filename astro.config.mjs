@@ -8,7 +8,7 @@ import tailwindcss from '@tailwindcss/vite';
  *
  * Output is fully static so Cloudflare Pages serves pre-rendered HTML from the
  * edge with no adapter and no server runtime. `site` drives canonical URLs,
- * the sitemap and RSS — it must match the production domain exactly.
+ * the sitemap and RSS: it must match the production domain exactly.
  */
 export default defineConfig({
   site: 'https://cyberpedia.dpdns.org',

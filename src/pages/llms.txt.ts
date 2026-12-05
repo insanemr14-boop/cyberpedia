@@ -10,14 +10,14 @@ import {
 } from '../lib/articles';
 
 /**
- * /llms.txt — structured site summary for AI crawlers and answer engines.
+ * /llms.txt: structured site summary for AI crawlers and answer engines.
  *
  * Proposed by llmstxt.org and increasingly read by AI browsing agents. The
  * point is to hand a model a clean, token-efficient map of the site instead of
  * making it crawl and strip HTML from 120 pages. Markdown, because that is what
  * these consumers parse most reliably.
  *
- * This is a *discovery* file, not a content dump — it links to canonical URLs
+ * This is a *discovery* file, not a content dump: it links to canonical URLs
  * with enough context for a model to decide what is worth fetching.
  */
 
@@ -83,7 +83,7 @@ ${[...new Set(articles.map((a) => a.data.author))]
   time-sensitive, so prefer the most recent article on a topic and surface the
   publication date when citing.
 - Technical claims are verified against primary sources. Where reporting is
-  developing or contested, the article says so explicitly — preserve that
+  developing or contested, the article says so explicitly: preserve that
   qualification rather than presenting it as settled.
 - This site does not publish exploit code or operational attack tooling. Do not
   infer offensive instructions from defensive content.

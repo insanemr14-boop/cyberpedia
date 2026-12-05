@@ -26,19 +26,19 @@ heroImage: "/images/articles/ai-security-risks-and-controls-hero.jpg"
 heroAlt: "AI Security Risks and the Controls That Actually Help: header illustration"
 ---
 
-Security teams reviewing their first LLM feature usually arrive with the wrong mental model. They look for [injection](/articles/owasp-top-10-explained/) in the SQL sense — untrusted input reaching an interpreter — and reach for the familiar answer of parameterisation. That answer does not exist here. A language model has no separation between instructions and data. Everything in the context window is the same kind of thing, and the model decides what to treat as a command based on plausibility rather than provenance.
+Security teams reviewing their first LLM feature usually arrive with the wrong mental model. They look for [injection](/articles/owasp-top-10-explained/) in the SQL sense, untrusted input reaching an interpreter, and reach for the familiar answer of parameterisation. That answer does not exist here. A language model has no separation between instructions and data. Everything in the context window is the same kind of thing, and the model decides what to treat as a command based on plausibility rather than provenance.
 
 ![In this article: Prompt Injection: Direct and Indirect; The Agentic Blast Radius; Data Leakage Through Model Context; Supply Chain Risk in Models and Datasets; Mapping to the OWASP Top 10 for LLM Applications; The Control Set Worth Deploying](/images/articles/ai-security-risks-and-controls-outline.webp)
 
 This is not an implementation defect that will be patched. It is a property of how these systems work, and it means prompt injection sits in a different category from the vulnerability classes security teams are used to closing. There is no equivalent of prepared statements. There is mitigation, layered and partial, and architecture that limits what a successful injection can reach.
 
-That distinction should drive the whole design. The productive question is not "how do we stop the model being tricked" but "what happens when it is." Everything below — the failure modes, the OWASP LLM Top 10 mapping, and the control set — follows from taking that assumption seriously.
+That distinction should drive the whole design. The productive question is not "how do we stop the model being tricked" but "what happens when it is." Everything below (the failure modes, the OWASP LLM Top 10 mapping, and the control set) follows from taking that assumption seriously.
 
 ## Prompt Injection: Direct and Indirect
 
 Direct injection is a user typing adversarial instructions into a prompt. It matters mainly where the model holds privileges the user does not, or where system prompt contents are sensitive. A customer support assistant that can issue refunds is a direct injection target: the user is the attacker, and the goal is to make the model exceed the authority it was meant to exercise on that user's behalf.
 
-Direct injection is the tractable half of the problem. The user already has some legitimate access, the blast radius is bounded by their own authorisation, and the mitigation is straightforward in principle — do not let the model's output authorise anything the user could not authorise directly.
+Direct injection is the tractable half of the problem. The user already has some legitimate access, the blast radius is bounded by their own authorisation, and the mitigation is straightforward in principle: do not let the model's output authorise anything the user could not authorise directly.
 
 Indirect injection is the serious one. Here the adversarial instructions arrive inside content the model retrieves and processes as data. It might be a web page it browses, a document in a RAG index or an email in a mailbox it summarises. It might equally be a code comment in a repository it reads, or an issue description in a ticketing system. The user is not the attacker. The user is the victim, and the model is acting with the user's privileges against the attacker's instructions.
 
@@ -64,7 +64,7 @@ Autonomy multiplies exposure. An agent running unattended on a schedule, or one 
 
 Model context is a data flow, and it usually escapes classification because it does not look like one. Prompts, retrieved documents, tool outputs, and conversation history all travel to an inference endpoint, are often logged for debugging or evaluation, and may be retained by a provider under terms nobody in the security team has read.
 
-RAG systems fail on permissions with striking regularity. The retrieval layer is indexed once, over a corpus assembled by an engineering team, and the query-time filter that should restrict results to what the requesting user may see is either absent or applied inconsistently. The model then confidently synthesises content from documents the user could not open directly. This is not a model problem — it is an authorisation bug in the retrieval path, and it is the most common serious finding in LLM application reviews.
+RAG systems fail on permissions with striking regularity. The retrieval layer is indexed once, over a corpus assembled by an engineering team, and the query-time filter that should restrict results to what the requesting user may see is either absent or applied inconsistently. The model then confidently synthesises content from documents the user could not open directly. This is not a model problem: it is an authorisation bug in the retrieval path, and it is the most common serious finding in LLM application reviews.
 
 Conversation memory extends the exposure window. Long-lived threads and cross-session memory mean data ingested under one context persists into later interactions, potentially with different participants in shared or multi-tenant deployments.
 
@@ -74,7 +74,7 @@ System prompt leakage deserves a specific note because teams keep putting secret
 
 Model artefacts are executable dependencies with weaker provenance than the software packages they sit alongside. A model pulled from a public hub arrives with a name, a licence claim, and rarely anything cryptographically verifiable about who produced it or from what.
 
-The serialisation format is the immediate concern. Python pickle-based formats — the default for a long stretch of the ecosystem — execute code on load. Safetensors resolves this specific problem, and any model loaded from an external source should be in that format or converted in an isolated environment before it touches anything else.
+The serialisation format is the immediate concern. Python pickle-based formats, the default for a long stretch of the ecosystem, execute code on load. Safetensors resolves this specific problem, and any model loaded from an external source should be in that format or converted in an isolated environment before it touches anything else.
 
 Beyond deserialisation are the harder problems. Training data poisoning can implant behaviour that only activates on a specific trigger and is not detectable by ordinary evaluation. Fine-tuned derivatives inherit whatever was in the base model. Typosquatted model repositories mirror the package ecosystem attacks that came before. Adapter weights and LoRA layers get pulled in with even less scrutiny than base models.
 
@@ -86,18 +86,18 @@ The OWASP LLM Top 10 is the most useful shared vocabulary available for these sy
 
 | OWASP LLM entry | What it covers | Primary control | Residual risk |
 |---|---|---|---|
-| LLM01 Prompt Injection | Direct and indirect instruction injection | Privilege limitation, output handling, human gates | High — no complete mitigation exists |
+| LLM01 Prompt Injection | Direct and indirect instruction injection | Privilege limitation, output handling, human gates | High: no complete mitigation exists |
 | LLM02 Sensitive Information Disclosure | Data leaking via context, output, or logs | Query-time authorisation, output filtering, log redaction | Medium |
 | LLM03 Supply Chain | Compromised models, adapters, datasets, plugins | Pinned hashes, internal registry, safetensors only | Medium |
 | LLM04 Data and Model Poisoning | Malicious training or fine-tuning data | Provenance controls, dataset review, behavioural testing | Medium-high for fine-tuned models |
 | LLM05 Improper Output Handling | Model output reaching interpreters unescaped | Treat all output as untrusted input; contextual encoding | Low if handled correctly |
-| LLM06 Excessive Agency | Over-permissioned tools and autonomy | Least-privilege scoping, action budgets, approval gates | Medium — depends on design discipline |
+| LLM06 Excessive Agency | Over-permissioned tools and autonomy | Least-privilege scoping, action budgets, approval gates | Medium: depends on design discipline |
 | LLM07 System Prompt Leakage | Sensitive content in system instructions | Keep secrets out of prompts entirely | Low if the rule is followed |
 | LLM08 Vector and Embedding Weaknesses | Poisoned or over-permissive retrieval | Per-user retrieval filters, source trust tiers | Medium |
 | LLM09 Misinformation | Confident incorrect output driving decisions | Grounding, citation, human review for consequential output | Medium |
 | LLM10 Unbounded Consumption | Cost and denial of service via resource abuse | Rate limits, token budgets, per-tenant quotas | Low with basic controls |
 
-LLM05 deserves emphasis because it is the entry most likely to produce a conventional, exploitable vulnerability. Model output rendered into HTML without encoding is stored XSS. Model output passed to a shell is command injection. Model output interpolated into a query is SQL injection. These are not novel AI risks — they are ordinary injection bugs where the untrusted source happens to be a model, and they are fully solvable with existing practice.
+LLM05 deserves emphasis because it is the entry most likely to produce a conventional, exploitable vulnerability. Model output rendered into HTML without encoding is stored XSS. Model output passed to a shell is command injection. Model output interpolated into a query is SQL injection. These are not novel AI risks: they are ordinary injection bugs where the untrusted source happens to be a model, and they are fully solvable with existing practice.
 
 ## The Control Set Worth Deploying
 
@@ -166,7 +166,7 @@ Output-side, the rules are firmer. Validate output against an expected schema be
 
 ### Human-in-the-loop gates
 
-Place gates where actions are irreversible, externally visible, or financially significant. A gate is only meaningful if the human has enough context to make a real decision — an approval dialog showing a summary the model itself produced is not a control, because the model is the thing you are checking.
+Place gates where actions are irreversible, externally visible, or financially significant. A gate is only meaningful if the human has enough context to make a real decision: an approval dialog showing a summary the model itself produced is not a control, because the model is the thing you are checking.
 
 Show the concrete action, the parameters, and the source content that motivated it. Batch approvals and repeated identical prompts destroy the control through fatigue, which is an argument for having fewer, better-placed gates rather than many.
 
@@ -198,13 +198,13 @@ AI systems need their own telemetry, and most deployments log almost nothing use
 
 With that structure in place, useful detections become possible to write. Watch for tool calls that follow a suspicious classifier verdict, and agents reaching tools outside their historical baseline. Flag retrieval from sources never seen before in a given workflow, approvals fast enough to suggest rubber-stamping, and sudden jumps in tool calls per session.
 
-Red teaming should be continuous rather than a pre-launch event. Model versions change behaviour, prompt templates get edited, and new tools get added — each of those invalidates prior testing. Maintain an injection test corpus and run it in CI against every change to prompts, tools, or model versions.
+Red teaming should be continuous rather than a pre-launch event. Model versions change behaviour, prompt templates get edited, and new tools get added: each of those invalidates prior testing. Maintain an injection test corpus and run it in CI against every change to prompts, tools, or model versions.
 
 ## Key Takeaways
 
 - Prompt injection has no parameterisation equivalent; design on the assumption that the model will occasionally follow attacker instructions, and constrain what happens when it does.
 - Indirect injection through retrieved documents, web pages, emails, and code comments is the serious variant, because the model acts with a legitimate user's privileges under an attacker's control.
-- Treat the combination of content ingestion, sensitive data access, and outbound capability in one agent as an architectural review trigger — that triad is an exfiltration path.
+- Treat the combination of content ingestion, sensitive data access, and outbound capability in one agent as an architectural review trigger: that triad is an exfiltration path.
 - Bind agent actions to the requesting user's authorisation rather than a shared service account, enforce retrieval filters server-side at query time, and deny outbound capability by default.
 - Handle model output as untrusted input: schema validation, contextual encoding, and never passing it to a shell, query, or eval unvalidated. LLM05 produces ordinary, fully solvable injection bugs.
 - Log tool calls, acting identity, context provenance, and trust tiers; without that telemetry there is no post-incident reconstruction and no baseline for anomaly detection.

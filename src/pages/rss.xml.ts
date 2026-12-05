@@ -9,7 +9,7 @@ export async function GET(context: APIContext) {
   const articles = await getPublishedArticles();
 
   return rss({
-    title: `${SITE.name} — ${SITE.tagline}`,
+    title: `${SITE.name}: ${SITE.tagline}`,
     description: SITE.description,
     site: context.site ?? SITE.url,
     trailingSlash: true,

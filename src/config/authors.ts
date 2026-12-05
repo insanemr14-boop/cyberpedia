@@ -52,7 +52,7 @@ export const AUTHORS: Author[] = [
     role: 'Cloud Security Desk',
     initials: 'CS',
     accent: '#0EA5E9',
-    bio: 'The cloud security desk covers AWS, Azure, GCP and Kubernetes — configuration, identity, workload isolation and the pipeline controls that keep cloud estates defensible.',
+    bio: 'The cloud security desk covers AWS, Azure, GCP and Kubernetes: configuration, identity, workload isolation and the pipeline controls that keep cloud estates defensible.',
   },
   {
     slug: 'compliance-desk',
@@ -71,7 +71,7 @@ export function getAuthor(slug: string): Author | undefined {
   return AUTHOR_MAP.get(slug);
 }
 
-/** Never throws during build — unknown slugs fall back to the editorial desk. */
+/** Never throws during build: unknown slugs fall back to the editorial desk. */
 export function getAuthorOrFallback(slug: string): Author {
   return AUTHOR_MAP.get(slug) ?? AUTHORS[0];
 }

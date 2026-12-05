@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 
 /**
- * Newsletter subscription endpoint — PLACEHOLDER.
+ * Newsletter subscription endpoint: PLACEHOLDER.
  *
  * On a fully static build this file is pre-rendered and cannot execute at
  * request time. It exists to define the contract the Newsletter component
@@ -9,11 +9,11 @@ import type { APIRoute } from 'astro';
  *
  * TO ACTIVATE, pick one:
  *
- * 1. Cloudflare Pages Function (recommended — same repo, no extra service):
+ * 1. Cloudflare Pages Function (recommended: same repo, no extra service):
  *    Create `functions/api/newsletter.ts` at the repo root. Cloudflare serves
  *    `functions/` as edge routes automatically and it takes precedence over
  *    this static file. Read the provider key from an environment variable set
- *    in the Pages dashboard — never commit it.
+ *    in the Pages dashboard: never commit it.
  *
  *      export const onRequestPost: PagesFunction<{ MAILING_API_KEY: string }> =
  *        async ({ request, env }) => {

@@ -57,7 +57,7 @@
     try {
       localStorage.setItem('theme', isDark ? 'dark' : 'light');
     } catch {
-      // Storage blocked — the toggle still works for this page view.
+      // Storage blocked: the toggle still works for this page view.
     }
     syncPressedState();
   });

@@ -1,7 +1,7 @@
 ---
 title: 'Password Managers for the Enterprise: An Evaluation Guide'
 slug: 'password-managers-enterprise-guide'
-excerpt: 'Zero-knowledge architecture, key derivation, sync models, recovery design and the secrets-versus-credentials split — how to evaluate password managers properly.'
+excerpt: 'Zero-knowledge architecture, key derivation, sync models, recovery design and the secrets-versus-credentials split: how to evaluate password managers properly.'
 description: 'How to evaluate password managers for enterprise rollout: encryption architecture, key derivation, recovery design and deployment model trade-offs.'
 seoTitle: 'Enterprise Password Manager Evaluation Guide'
 seoDescription: 'Evaluate password managers for organisational deployment: zero-knowledge architecture, KDF choices, sync models, recovery design and vendor criteria.'
@@ -30,7 +30,7 @@ Choosing a password manager for an organisation is not a feature comparison. Alm
 
 ![In this article: Credentials and Secrets Are Different Problems; The Architecture Questions That Matter; Recovery Is Where Zero Knowledge Gets Qualified; Browser Built-In, Dedicated, or Self-Hosted; Autofill, Phishing Resistance, and the Clipboard; A Vendor Evaluation Framework; Rollout: What Breaks in Month Two](/images/articles/password-managers-enterprise-guide-outline.webp)
 
-Those three questions separate products more cleanly than any feature matrix. The first tests whether encryption is genuinely client-side and whether the server ever holds anything that can derive a key. The second tests recovery design, which is where the marketing phrase "zero knowledge" usually acquires an asterisk. The third tests whether audit logging covers vault-item access or only administrative events — a distinction most evaluations never probe.
+Those three questions separate products more cleanly than any feature matrix. The first tests whether encryption is genuinely client-side and whether the server ever holds anything that can derive a key. The second tests recovery design, which is where the marketing phrase "zero knowledge" usually acquires an asterisk. The third tests whether audit logging covers vault-item access or only administrative events: a distinction most evaluations never probe.
 
 This guide covers the architecture worth interrogating and the trade-offs between browser built-in, dedicated and self-hosted deployment. It also explains why machine secrets should not live in the same system as human credentials, and gives a criteria framework you can put in front of a vendor. It deliberately describes categories and architectures rather than making claims about specific products, because implementation details change between releases and only the vendor's current documentation and audit reports are authoritative.
 
@@ -40,7 +40,7 @@ The most common architectural mistake in this area is treating a password manage
 
 A password manager is optimised for human-in-the-loop access to credentials for systems you do not control: SaaS logins, partner portals, vendor accounts, registrar and DNS control panels. Access is interactive, latency is measured in seconds, the unlock is tied to a human, and the credential is usually long-lived because a third party controls its lifecycle.
 
-A secrets manager — a dedicated secrets platform or a cloud provider's equivalent — is optimised for machine-to-machine access to material for systems you do control: database credentials, API keys, signing keys, service certificates. Access is programmatic and high-frequency, authentication comes from a workload identity rather than a human, and the correct lifetime is short because you can issue dynamic credentials that expire in minutes.
+A secrets manager, a dedicated secrets platform or a cloud provider's equivalent, is optimised for machine-to-machine access to material for systems you do control: database credentials, API keys, signing keys, service certificates. Access is programmatic and high-frequency, authentication comes from a workload identity rather than a human, and the correct lifetime is short because you can issue dynamic credentials that expire in minutes.
 
 Putting deployment credentials in a shared vault folder creates two failures at once. The credential becomes long-lived because rotating it means coordinating humans, and access attribution collapses because everyone in the folder is indistinguishable at the target system. Draw the line explicitly during rollout: anything an automated process consumes belongs in the secrets platform with workload identity and short-lived issuance; anything a human types into someone else's login form belongs in the password manager.
 
@@ -52,7 +52,7 @@ Putting deployment credentials in a shared vault folder creates two failures at 
 
 In a correctly built zero-knowledge design, the master password never reaches the server in a form that can decrypt anything. A key derivation function stretches it locally into a master key. A second derivation step then splits that key material into two independent outputs: an authentication value sent to the server, and a key-wrapping key that never leaves the client.
 
-Ask for the KDF and its parameters, and whether they are configurable per tenant. Argon2id is the current preference for the reasons that apply to any password store — memory hardness raises the cost of the offline attack that follows a server breach. PBKDF2-HMAC-SHA256 remains common for compatibility and needs a very high iteration count to be defensible. Also ask whether the server re-derives the received authentication value with its own KDF before storage, so that a database dump does not directly yield a login credential.
+Ask for the KDF and its parameters, and whether they are configurable per tenant. Argon2id is the current preference for the reasons that apply to any password store: memory hardness raises the cost of the offline attack that follows a server breach. PBKDF2-HMAC-SHA256 remains common for compatibility and needs a very high iteration count to be defensible. Also ask whether the server re-derives the received authentication value with its own KDF before storage, so that a database dump does not directly yield a login credential.
 
 ```text
 master password
@@ -95,7 +95,7 @@ Every organisation needs a way to get back into an account when an employee leav
 
 The common designs, roughly in order of how much they concede:
 
-- **Recovery code or key.** A high-entropy value generated at enrolment that the user stores offline; it wraps the account key independently of the master password. Preserves zero knowledge entirely, and fails completely when the user loses it — which they will.
+- **Recovery code or key.** A high-entropy value generated at enrolment that the user stores offline; it wraps the account key independently of the master password. Preserves zero knowledge entirely, and fails completely when the user loses it: which they will.
 - **Device-based recovery.** An already-authenticated device holds key material and can re-wrap the account key under a new master password. Strong, but useless when all devices are gone.
 - **Administrator recovery via key escrow.** At enrolment the client encrypts the account key to an organisation public key held by administrators. Recovery is possible without the vendor, but administrators can, in principle, decrypt user vaults.
 - **Vendor-assisted recovery.** The vendor participates in re-establishing access. Convenient, and the weakest position: it implies the vendor holds something useful.
@@ -119,7 +119,7 @@ The same logic applies to offboarding. Confirm what happens to items an employee
 
 Browser-built-in managers are a genuine win over reused passwords for individuals, but they are not an enterprise solution. Sharing is ad hoc, policy enforcement is coarse and audit trails are effectively nonexistent. Credentials cannot be recovered from a departed employee or attributed in an investigation.
 
-Dedicated cloud services are the default for most organisations. You inherit a specialised engineering team, a published security programme and a support path, and you accept that a vendor breach is a headline you cannot control. With a genuine end-to-end design, that breach exposes ciphertext and metadata rather than credentials — which is precisely why the architecture questions above are worth the effort.
+Dedicated cloud services are the default for most organisations. You inherit a specialised engineering team, a published security programme and a support path, and you accept that a vendor breach is a headline you cannot control. With a genuine end-to-end design, that breach exposes ciphertext and metadata rather than credentials: which is precisely why the architecture questions above are worth the effort.
 
 Self-hosting suits organisations with hard data residency requirements, an existing platform team and a real appetite for the operational work. Be honest about that work: an unpatched self-hosted vault server is a considerably worse outcome than a competently run SaaS one. If you self-host, prove the restore path before you rely on the backup path.
 
@@ -187,7 +187,7 @@ Score candidates against criteria that produce evidence, not assertions. The fol
 
 Technical selection is the easy half. Deployments fail on adoption, and adoption fails in predictable places.
 
-Import is the first cliff. Users arrive with credentials in browser stores, spreadsheets and notes applications. Plan a supervised migration window, and make deleting the old copies an explicit, verified step — a spreadsheet of passwords that survives the migration is now a second vault with no controls on it.
+Import is the first cliff. Users arrive with credentials in browser stores, spreadsheets and notes applications. Plan a supervised migration window, and make deleting the old copies an explicit, verified step: a spreadsheet of passwords that survives the migration is now a second vault with no controls on it.
 
 Shared accounts are the second. Every organisation has legacy logins with no per-user identity: a domain registrar, a social account, a legacy appliance. Inventory them, move them into a shared collection with named membership, rotate the credential at the point of migration so the pre-migration value is dead, and record who is accountable for each. That rotation is what converts an inventory exercise into a security improvement.
 
@@ -198,10 +198,10 @@ Measure adoption with signals that mean something. Track the percentage of staff
 ## Key Takeaways
 
 - Evaluate architecture, not features: ask what a full server compromise exposes, how a departed employee's vault is recovered, and whether item-level access is auditable.
-- Confirm the key hierarchy — a memory-hard KDF, an authentication value derived independently of the encryption key, per-item or per-collection keys, and asymmetric key wrapping for sharing.
+- Confirm the key hierarchy: a memory-hard KDF, an authentication value derived independently of the encryption key, per-item or per-collection keys, and asymmetric key wrapping for sharing.
 - Recovery is where zero-knowledge claims get qualified; administrator recovery via organisational key escrow is usually right, gated on dual authorisation, user notification and an immutable audit record.
 - Browser built-in managers help individuals but lack sharing, policy and audit; dedicated SaaS is the default; self-hosting is justified only where you will genuinely patch, back up and test restores.
-- Keep machine secrets out of the credential vault — workload identity and short-lived dynamic credentials from a secrets platform solve a different problem than human credential storage.
+- Keep machine secrets out of the credential vault: workload identity and short-lived dynamic credentials from a secrets platform solve a different problem than human credential storage.
 - Strict origin-based autofill is a phishing control worth configuring deliberately; loose base-domain matching and clipboard workflows discard most of that benefit.
 
 ## Further reading

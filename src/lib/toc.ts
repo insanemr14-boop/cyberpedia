@@ -6,7 +6,7 @@ export interface TocNode extends MarkdownHeading {
 
 /**
  * Turns Astro's flat heading list into a two-level tree for the table of
- * contents. Only h2 and h3 are included — deeper levels make the TOC noisy
+ * contents. Only h2 and h3 are included: deeper levels make the TOC noisy
  * and h1 is the article title, which is not part of the body.
  */
 export function buildToc(headings: MarkdownHeading[]): TocNode[] {

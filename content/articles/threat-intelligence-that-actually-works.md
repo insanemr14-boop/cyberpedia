@@ -32,13 +32,13 @@ Ask a security team what their threat intelligence program produces, and you wil
 
 That gap is the defining failure of the discipline as practiced. A program that ingests millions of indicators, deduplicates them, and pushes them into a blocklist has automated a data movement problem. It has not produced intelligence. Intelligence is information that has been evaluated against a specific question someone is going to act on, delivered to that person in time to act, in a form they can act with. Everything else is inventory.
 
-The pathology is consistent across organizations of every size. Feeds are purchased before requirements are written. Indicators arrive without context — no campaign, no confidence, no expiry, no indication of whether the address was a compromised legitimate host or dedicated attacker infrastructure. Analysts spend their time maintaining the pipeline rather than analyzing anything. The [SOC](/articles/building-a-security-operations-center/) learns to ignore intel-sourced alerts because they are mostly false positives against stale data. And nobody can answer whether the six-figure feed subscription is worth renewing.
+The pathology is consistent across organizations of every size. Feeds are purchased before requirements are written. Indicators arrive without context: no campaign, no confidence, no expiry, no indication of whether the address was a compromised legitimate host or dedicated attacker infrastructure. Analysts spend their time maintaining the pipeline rather than analyzing anything. The [SOC](/articles/building-a-security-operations-center/) learns to ignore intel-sourced alerts because they are mostly false positives against stale data. And nobody can answer whether the six-figure feed subscription is worth renewing.
 
 A program that works looks different. It has a small set of standing questions and a lifecycle that answers them. It produces three distinct product types for three distinct audiences. Its priorities follow how much pain a detection actually causes an adversary, and its measurement model survives a budget conversation.
 
 ## The Failure Mode: Feeds Without Questions
 
-The root cause of most failed programs is sequencing. The team buys capability, then looks for a use for it. Working programs start with intelligence requirements — a written, prioritized list of questions the organization needs answered.
+The root cause of most failed programs is sequencing. The team buys capability, then looks for a use for it. Working programs start with intelligence requirements: a written, prioritized list of questions the organization needs answered.
 
 A useful requirement is specific, decision-linked, and bounded. "Which [ransomware](/articles/ransomware-attack-lifecycle-explained/) operations are actively targeting regional healthcare providers, and what initial access vectors do they use" is a requirement, because the answer changes patching priority and detection coverage. "Tell us about the threat environment" is not.
 
@@ -50,11 +50,11 @@ The second failure is treating indicators as a product rather than as a byproduc
 
 ## The Intelligence Lifecycle, Applied
 
-The classic five-phase lifecycle — direction, collection, processing, analysis, dissemination, with feedback closing the loop — is often taught as a diagram and then ignored in practice. Applied honestly, each phase has a concrete deliverable.
+The classic five-phase lifecycle (direction, collection, processing, analysis, dissemination, with feedback closing the loop) is often taught as a diagram and then ignored in practice. Applied honestly, each phase has a concrete deliverable.
 
 **Direction** produces the written requirements described above, with named stakeholders and a review cadence. Without this phase everything downstream is unfalsifiable.
 
-**Collection** maps sources to requirements. The important discipline here is coverage analysis: for each requirement, which sources can plausibly answer it. Most organizations discover they have five sources covering one requirement and zero covering four others. Internal telemetry is a collection source and usually the most valuable one — your own incident history, your own honeypot and canary data, your own [phishing](/articles/secure-authentication-beyond-passwords/) reports describe the threats that actually reach you.
+**Collection** maps sources to requirements. The important discipline here is coverage analysis: for each requirement, which sources can plausibly answer it. Most organizations discover they have five sources covering one requirement and zero covering four others. Internal telemetry is a collection source and usually the most valuable one: your own incident history, your own honeypot and canary data, your own [phishing](/articles/secure-authentication-beyond-passwords/) reports describe the threats that actually reach you.
 
 **Processing** is normalization, deduplication, enrichment, and translation. It is unglamorous and it is where most analyst time goes if it is not automated. Automate it.
 
@@ -70,7 +70,7 @@ Conflating these three is why executives receive hash lists and SOC analysts rec
 
 **Strategic intelligence** serves executives and risk owners. It answers who is likely to target us and why, how that is changing, and what that implies for investment. The time horizon is quarters to years. It is written in business language, contains almost no technical indicators, and its output is budget and priority decisions. Longevity is high; a strategic assessment stays relevant for months.
 
-**Operational intelligence** serves detection engineers, threat hunters, and incident responders. It describes campaigns and adversary tradecraft — how a particular intrusion set gains access, what tooling they favor, what their [lateral movement](/articles/network-segmentation-practical-guide/) looks like, mapped to MITRE ATT&CK techniques. The time horizon is weeks to months. Its output is detection content, hunt hypotheses, and control changes. This is the highest-value tier for most organizations and the most commonly under-produced.
+**Operational intelligence** serves detection engineers, threat hunters, and incident responders. It describes campaigns and adversary tradecraft: how a particular intrusion set gains access, what tooling they favor, what their [lateral movement](/articles/network-segmentation-practical-guide/) looks like, mapped to MITRE ATT&CK techniques. The time horizon is weeks to months. Its output is detection content, hunt hypotheses, and control changes. This is the highest-value tier for most organizations and the most commonly under-produced.
 
 **Tactical intelligence** serves automated systems and tier-one analysts. It is indicators: hashes, addresses, domains, URLs, and the enrichment that makes them usable. The time horizon is hours to weeks. Its output is blocks, alerts, and retrospective sweeps. It is the easiest tier to buy and the least differentiating.
 
@@ -89,7 +89,7 @@ David Bianco's Pyramid of Pain remains the most useful prioritization model in t
 | Tools | Specific RMM tool, credential dumper, packer | Painful, retooling and retraining | Months to years | Behavioral detections |
 | TTPs | Tradecraft and technique chains | Most painful, changes how they operate | Years | Hunting and layered detection |
 
-The operational instruction that follows is straightforward. Automate everything at the bottom three levels — hashes, addresses, and domains should flow into enforcement and alerting without human handling. Spend human analyst time producing detections at the top three levels, because those are what force an adversary to change behavior rather than change infrastructure.
+The operational instruction that follows is straightforward. Automate everything at the bottom three levels: hashes, addresses, and domains should flow into enforcement and alerting without human handling. Spend human analyst time producing detections at the top three levels, because those are what force an adversary to change behavior rather than change infrastructure.
 
 This also reframes the value of a feed. A feed that delivers a million hashes is delivering the least painful detection class in enormous volume. A report that describes how a named intrusion set stages archives before exfiltration is delivering a detection you can build once and keep.
 
@@ -144,7 +144,7 @@ response_guidance: >
   over the preceding 48 hours.
 ```
 
-Retrospective hunting is the other half of operationalization and it is routinely skipped. When new intelligence arrives about infrastructure or tradecraft, the question is not only "will we catch this going forward" but "did this already happen." That requires log retention long enough to answer — for most organizations, ninety days is the floor and a year is defensible — and a repeatable sweep process.
+Retrospective hunting is the other half of operationalization and it is routinely skipped. When new intelligence arrives about infrastructure or tradecraft, the question is not only "will we catch this going forward" but "did this already happen." That requires log retention long enough to answer (for most organizations, ninety days is the floor and a year is defensible) and a repeatable sweep process.
 
 ```python
 # Retrospective sweep pattern: check historical telemetry against newly
@@ -193,7 +193,7 @@ Measure outcomes instead. Several metrics hold up under scrutiny:
 
 **Requirement satisfaction.** For each priority requirement, can you point to products that addressed it and stakeholders who confirm it informed a decision. This is qualitative and it is the metric executives find most persuasive.
 
-**Decision attribution.** The strongest evidence available: a documented list of decisions — patch prioritization, control investment, vendor risk action, architecture change — where intelligence was a stated input.
+**Decision attribution.** The strongest evidence available: a documented list of decisions (patch prioritization, control investment, vendor risk action, architecture change) where intelligence was a stated input.
 
 Notably absent from that list is anything about feed volume. If a source cannot be tied to detections, hunts, or decisions after two quarters, it is not producing value and the renewal conversation should reflect that. Cutting a feed is a legitimate program outcome.
 
@@ -206,7 +206,7 @@ Small teams should scale the ambition rather than skip the structure. A one-pers
 - Separate strategic, operational, and tactical products by audience and time horizon. Most organizations under-invest in operational intelligence, which is where detection value concentrates.
 - Use the Pyramid of Pain to allocate effort: automate hashes, addresses, and domains entirely; spend human analysis on artifacts, tools, and TTPs, because those impose real cost on adversaries.
 - Make detection content the primary deliverable, with intelligence provenance embedded in rule metadata so responders inherit the reasoning along with the alert.
-- Measure outcomes — coverage change, time to coverage, retrospective hit rate, and documented decisions — not feeds subscribed or reports published. Retiring a source that produces nothing is a success, not a failure.
+- Measure outcomes (coverage change, time to coverage, retrospective hit rate, and documented decisions) not feeds subscribed or reports published. Retiring a source that produces nothing is a success, not a failure.
 
 ## Further reading
 

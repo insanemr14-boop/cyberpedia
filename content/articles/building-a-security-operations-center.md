@@ -26,7 +26,7 @@ heroImage: "/images/articles/building-a-security-operations-center-hero.jpg"
 heroAlt: "What It Actually Takes to Build and Run a SOC: header illustration"
 ---
 
-A security operations centre is not a room with screens on the wall. It is a set of workflows, a staffing model, a detection backlog, and a measurement discipline — most of which can exist entirely inside a case management tool and a chat channel. Teams that start with the room usually end up with an expensive help desk that forwards alerts to email.
+A security operations centre is not a room with screens on the wall. It is a set of workflows, a staffing model, a detection backlog, and a measurement discipline: most of which can exist entirely inside a case management tool and a chat channel. Teams that start with the room usually end up with an expensive help desk that forwards alerts to email.
 
 ![In this article: The Tiering Model and Why Strict Tiers Are Falling Out of Favour; The Triage Workflow; Detection Engineering as a Standing Function; Runbooks That Analysts Actually Use; Metrics That Are Worth Reporting; Burnout Is an Architecture Problem; Build, Buy, or Blend](/images/articles/building-a-security-operations-center-outline.webp)
 
@@ -73,7 +73,7 @@ ALERT INTAKE
 EVERY CLOSE REQUIRES: disposition code + one-line rationale
 ```
 
-The disposition code matters more than it looks. Without a controlled vocabulary — true positive, benign true positive, false positive, duplicate, out of scope, insufficient data — you cannot compute a true-positive rate, and without a true-positive rate you cannot tell a good detection from a noisy one.
+The disposition code matters more than it looks. Without a controlled vocabulary (true positive, benign true positive, false positive, duplicate, out of scope, insufficient data) you cannot compute a true-positive rate, and without a true-positive rate you cannot tell a good detection from a noisy one.
 
 The "benign true positive" category is the one teams most often omit and most need. The rule fired correctly, the activity happened, and it was authorised. That is a tuning signal, not a detection failure, and conflating it with false positives will lead you to delete rules that are working.
 
@@ -124,7 +124,7 @@ tags:
 runbook: RB-014-service-persistence
 ```
 
-The function needs a backlog and a review cadence. Weekly, look at the rules producing the most volume and the lowest true-positive rate and fix or retire them. Monthly, validate that every production rule has fired at least once in a controlled test — atomic tests mapped to ATT&CK techniques work well for this — and flag any that have gone silent.
+The function needs a backlog and a review cadence. Weekly, look at the rules producing the most volume and the lowest true-positive rate and fix or retire them. Monthly, validate that every production rule has fired at least once in a controlled test, atomic tests mapped to ATT&CK techniques work well for this, and flag any that have gone silent.
 
 Coverage should be assessed against a threat model, not against the full ATT&CK matrix. Complete matrix coverage is not a goal any organisation achieves or needs. Pick the techniques that match the adversaries plausibly interested in your sector and the technologies you actually run, and be deliberate about the gaps you accept.
 
@@ -136,7 +136,7 @@ Useful runbooks are short, imperative, and specific to a detection or a small fa
 
 Three sections carry most of the value. What to confirm first, ordered by how quickly each check can eliminate the alert. What to do if confirmed, with the pre-authorised containment actions listed explicitly. Who to notify and when, including the threshold that triggers incident declaration.
 
-Pre-authorisation is the part that gets skipped and the part that determines response time. If isolating a host requires a manager's approval at 03:00, your mean time to contain is a function of how quickly someone answers their phone. Define in advance which actions an on-shift analyst may take unilaterally — endpoint isolation, session revocation, blocking a hash — and which genuinely require escalation.
+Pre-authorisation is the part that gets skipped and the part that determines response time. If isolating a host requires a manager's approval at 03:00, your mean time to contain is a function of how quickly someone answers their phone. Define in advance which actions an on-shift analyst may take unilaterally (endpoint isolation, session revocation, blocking a hash) and which genuinely require escalation.
 
 ## Metrics That Are Worth Reporting
 
@@ -159,9 +159,9 @@ Alerts per analyst per shift is the number most directly tied to quality. Beyond
 
 SOC attrition is usually explained as a consequence of shift work. Shift work is a factor, but the larger driver is the combination of high volume, low agency, and no visible progress. An analyst who closes 200 alerts and cannot change a single rule has spent a shift absorbing a problem rather than solving one.
 
-The structural fixes are known. Give triage analysts authority to tune and suppress within defined bounds. Rotate people through detection engineering and hunting so the queue is not the whole job. Protect a fixed proportion of each week — not whatever is left over — for tuning, tooling, and training. Cap sustained on-call load and treat repeated after-hours pages as a defect in the detection content.
+The structural fixes are known. Give triage analysts authority to tune and suppress within defined bounds. Rotate people through detection engineering and hunting so the queue is not the whole job. Protect a fixed proportion of each week, not whatever is left over, for tuning, tooling, and training. Cap sustained on-call load and treat repeated after-hours pages as a defect in the detection content.
 
-Follow-the-sun coverage across regions beats overnight shifts wherever the organisation is large enough to support it. Where it is not, a genuine reduction in overnight alert volume — achieved by only paging on detections that warrant waking someone — is the more honest alternative to staffing a night shift that mostly closes noise.
+Follow-the-sun coverage across regions beats overnight shifts wherever the organisation is large enough to support it. Where it is not, a genuine reduction in overnight alert volume, achieved by only paging on detections that warrant waking someone, is the more honest alternative to staffing a night shift that mostly closes noise.
 
 ## Build, Buy, or Blend
 
@@ -183,10 +183,10 @@ Retain internally, at minimum, the authority to contain, the ownership of busine
 ## Key Takeaways
 
 - Strict Tier 1/2/3 structures optimise for staffing charts, not outcomes; skill-based routing with rotation through triage, investigation, and detection engineering holds up better and retains people longer.
-- Triage needs a written path and a controlled disposition vocabulary — including "benign true positive" — because rule quality metrics are impossible to compute without it.
+- Triage needs a written path and a controlled disposition vocabulary, including "benign true positive", because rule quality metrics are impossible to compute without it.
 - Detection content decays silently; treat it as code with version control, ATT&CK mapping, documented false positive sources, and periodic validation that rules still fire.
 - Measure MTTD from the earliest evidenced attacker action, MTTR to containment rather than acknowledgement, and true-positive rate per rule; alerts per analyst per shift is the leading indicator of quality decline.
-- Pre-authorise containment actions before you need them — approval latency is usually the largest single component of response time.
+- Pre-authorise containment actions before you need them: approval latency is usually the largest single component of response time.
 - Buy commodity 24x7 triage if you lack the scale for it; keep detection content tied to your business logic, containment authority, and the ability to challenge your provider in-house.
 
 ## Further reading

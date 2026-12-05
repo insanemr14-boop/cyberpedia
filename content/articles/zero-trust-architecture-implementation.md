@@ -31,7 +31,7 @@ Every vendor that sells a firewall, a proxy, an agent, or an identity broker now
 
 ![In this article: What SP 800-207 Actually Says; The PDP and PEP Model, Concretely; Identity-Driven Microsegmentation; Device Posture: The Half Nobody Finishes; A Phased Migration From a Flat Network; Where These Programs Go Wrong](/images/articles/zero-trust-architecture-implementation-outline.webp)
 
-The central claim of SP 800-207 is narrow and load-bearing: network location must stop being an input to authorization decisions. A packet arriving from 10.0.0.0/8 gets no more credit than one arriving from a coffee shop. Everything else in the document — the policy engine, the trust algorithm, per-session grants, continuous evaluation — follows from refusing to treat the corporate LAN as a credential.
+The central claim of SP 800-207 is narrow and load-bearing: network location must stop being an input to authorization decisions. A packet arriving from 10.0.0.0/8 gets no more credit than one arriving from a coffee shop. Everything else in the document (the policy engine, the trust algorithm, per-session grants, continuous evaluation) follows from refusing to treat the corporate LAN as a credential.
 
 That principle is expensive to implement, because most enterprise networks were built on the opposite assumption. Domain controllers trust anything that can reach port 88. File servers trust anything that can reach 445. Database servers frequently trust anything at all, because "it is on the internal VLAN." Zero Trust is the multi-year project of removing that implicit trust from thousands of individual flows without taking the business offline. There is no product SKU for that.
 
@@ -51,21 +51,21 @@ Two words in that list do most of the work. **Per-session** means a grant to one
 SP 800-207 also describes three deployment approaches, and this is where most Zero Trust programs quietly pick one without saying so:
 
 - **Enhanced identity governance.** Identity is the primary policy component; access derives from user and workload identity plus assigned attributes. Most cloud-first organizations land here by default.
-- **Microsegmentation.** Resources sit behind gateways — host firewalls, next-generation firewalls, or hypervisor-level enforcement — acting as enforcement points for individual workloads.
+- **Microsegmentation.** Resources sit behind gateways (host firewalls, next-generation firewalls, or hypervisor-level enforcement) acting as enforcement points for individual workloads.
 - **Network infrastructure and software-defined perimeters.** An overlay hides resources until a client is authenticated and authorized, usually via an SDP controller and agent.
 
 Most real deployments blend all three. What matters is knowing which one you are actually building, because they have different failure modes and different operational owners.
 
-> Zero Trust is not a state you reach. It is a property of individual access decisions. You can have a Zero Trust path to your CI system while your file servers still run on 1998 assumptions, and that is a legitimate intermediate state — as long as you know which is which.
+> Zero Trust is not a state you reach. It is a property of individual access decisions. You can have a Zero Trust path to your CI system while your file servers still run on 1998 assumptions, and that is a legitimate intermediate state: as long as you know which is which.
 
-Two companion documents are worth having open. NIST SP 1800-35, produced by the National Cybersecurity Center of Excellence, is the implementation guide that builds reference architectures from commercially available components. The CISA Zero Trust Maturity Model organizes work into five pillars — Identity, Devices, Networks, Applications and Workloads, Data — with Visibility and Analytics, Automation and Orchestration, and Governance running across all of them. For US federal agencies, OMB M-22-09 sets the actual mandate. Private-sector teams can still use its structure as a roadmap.
+Two companion documents are worth having open. NIST SP 1800-35, produced by the National Cybersecurity Center of Excellence, is the implementation guide that builds reference architectures from commercially available components. The CISA Zero Trust Maturity Model organizes work into five pillars (Identity, Devices, Networks, Applications and Workloads, Data) with Visibility and Analytics, Automation and Orchestration, and Governance running across all of them. For US federal agencies, OMB M-22-09 sets the actual mandate. Private-sector teams can still use its structure as a roadmap.
 
 ## The PDP and PEP Model, Concretely
 
 SP 800-207 splits the architecture into a control plane and a data plane. The control plane contains the **Policy Decision Point (PDP)**, which is itself two logical pieces:
 
 - The **Policy Engine (PE)** makes the grant or deny decision using a trust algorithm.
-- The **Policy Administrator (PA)** executes the decision — it establishes or tears down the communication path and issues session credentials or tokens.
+- The **Policy Administrator (PA)** executes the decision: it establishes or tears down the communication path and issues session credentials or tokens.
 
 The data plane contains the **Policy Enforcement Point (PEP)**, which sits inline between the subject and the resource. It enables, monitors, and eventually terminates the connection. Critically, SP 800-207 notes that the PEP can be logically split: a client-side agent plus a resource-side gateway.
 
@@ -114,7 +114,7 @@ Note what is absent: there is no field for "is on the corporate network." That o
 
 Traditional [segmentation](/articles/network-segmentation-practical-guide/) draws boundaries with IP addresses. That works until workloads become ephemeral, at which point the address is a poor proxy for what the workload is. Identity-driven microsegmentation replaces the address with a cryptographic workload identity.
 
-SPIFFE and its reference implementation SPIRE express this most clearly. A workload receives an SVID — an X.509 certificate or JWT — whose subject is a URI such as `spiffe://prod.example.com/ns/payments/sa/ledger-writer`. Enforcement happens on identity, and the certificate is short-lived enough that theft has a small window.
+SPIFFE and its reference implementation SPIRE express this most clearly. A workload receives an SVID, an X.509 certificate or JWT, whose subject is a URI such as `spiffe://prod.example.com/ns/payments/sa/ledger-writer`. Enforcement happens on identity, and the certificate is short-lived enough that theft has a small window.
 
 In a [Kubernetes](/articles/kubernetes-security-hardening-guide/) environment the two enforcement layers look like this:
 
@@ -174,7 +174,7 @@ The L3/L4 policy limits reachability. The L7 policy limits capability. Deploying
 
 Tenet five requires measuring the integrity and posture of assets. This is where most programs stall, because posture is only meaningful if it is attested rather than self-reported.
 
-A device claiming "disk encryption enabled" over an API is not evidence. A TPM 2.0 quote signed by an attestation key, tying platform configuration registers to a known-good state, is evidence. Between those extremes sit MDM compliance signals and EDR heartbeat data — useful, but forgeable by an attacker with local administrator rights.
+A device claiming "disk encryption enabled" over an API is not evidence. A TPM 2.0 quote signed by an attestation key, tying platform configuration registers to a known-good state, is evidence. Between those extremes sit MDM compliance signals and EDR heartbeat data: useful, but forgeable by an attacker with local administrator rights.
 
 | Posture signal | Forgeable by local admin | Typical enforcement use |
 |---|---|---|
@@ -244,7 +244,7 @@ Fourteen days is a minimum. Month-end batch jobs and quarterly reporting never a
 
 **Leaving legacy protocols out of scope permanently.** SMB, LDAP on 389, RDP on 3389, and unauthenticated internal APIs will not be brought into a Zero Trust model by identity federation alone. They need enforcement points in the network path, and deferring them indefinitely means the architecture never actually applies to the systems attackers target.
 
-**No break-glass design.** If the policy engine is unavailable, does everything fail closed? For a payments system, probably yes. For a hospital, absolutely not. Decide deliberately, document it, and test the break-glass path on a schedule — including the alerting that fires when it is used.
+**No break-glass design.** If the policy engine is unavailable, does everything fail closed? For a payments system, probably yes. For a hospital, absolutely not. Decide deliberately, document it, and test the break-glass path on a schedule: including the alerting that fires when it is used.
 
 **Logging decisions without the inputs.** "Denied" is not an investigable record. Log the subject, device, resource, policy version, and the rule that matched.
 

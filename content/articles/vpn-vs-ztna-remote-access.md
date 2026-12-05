@@ -60,7 +60,7 @@ Most deployments end up running both, because the population of users and the po
 | Third-party in the data path | No, if self-hosted | Usually yes, for SaaS brokers |
 | Site-to-site connectivity | Native and mature | Not the intended use case |
 
-> The security difference is not encryption — both encrypt well. It is what an attacker inherits when they steal a session. With a VPN they inherit a network position. With ZTNA they inherit one application.
+> The security difference is not encryption: both encrypt well. It is what an attacker inherits when they steal a session. With a VPN they inherit a network position. With ZTNA they inherit one application.
 
 ## The Blast Radius Difference, Concretely
 
@@ -89,7 +89,7 @@ AllowedIPs = 10.10.20.15/32, 10.10.20.16/32, 10.10.21.0/28
 PersistentKeepalive = 25
 ```
 
-In WireGuard, `AllowedIPs` is both a routing directive and a cryptographic access control list — packets for addresses outside that set are neither sent nor accepted on the tunnel. Narrowing it is the closest a VPN gets to per-application access, and it costs nothing but the discipline to maintain per-role configurations. Most organizations run the first form for every user and then wonder why the VPN offers no containment.
+In WireGuard, `AllowedIPs` is both a routing directive and a cryptographic access control list: packets for addresses outside that set are neither sent nor accepted on the tunnel. Narrowing it is the closest a VPN gets to per-application access, and it costs nothing but the discipline to maintain per-role configurations. Most organizations run the first form for every user and then wonder why the VPN offers no containment.
 
 The equivalent policy in a ZTNA system is declarative and identity-scoped rather than address-scoped:
 
@@ -127,7 +127,7 @@ Note the `reevaluate_on` block. A VPN tunnel established at 09:00 is generally s
 
 A VPN concentrator is, by necessity, an internet-facing device that terminates untrusted connections before authentication. That places pre-authentication code paths directly in the exposure envelope. Remote access gateways from multiple major vendors have been the subject of exploited pre-authentication vulnerabilities added to the CISA Known Exploited Vulnerabilities catalog, and they remain a favored initial access route for both [ransomware](/articles/ransomware-attack-lifecycle-explained/) crews and state-aligned intrusion sets. This is not a defect of any single product; it is a structural property of listening on the internet.
 
-ZTNA's outbound-connector model removes that listener from your network. It does not remove the risk — it relocates it to the broker, which is now the internet-facing pre-authentication surface. The difference is who patches it and how fast. A SaaS broker is patched by the vendor continuously, without your change window. A self-hosted broker is your problem again, on your patch cadence.
+ZTNA's outbound-connector model removes that listener from your network. It does not remove the risk: it relocates it to the broker, which is now the internet-facing pre-authentication surface. The difference is who patches it and how fast. A SaaS broker is patched by the vendor continuously, without your change window. A self-hosted broker is your problem again, on your patch cadence.
 
 If you keep a VPN, the compensating controls are well understood. Patch the gateway on an emergency cadence, not a monthly one. Enforce [phishing-resistant MFA](/articles/secure-authentication-beyond-passwords/) at the gateway, and restrict management interfaces to an internal or out-of-band path. Monitor for authentication anomalies, and rotate credentials after any gateway vulnerability with confirmed exploitation.
 
@@ -135,7 +135,7 @@ If you keep a VPN, the compensating controls are well understood. Patch the gate
 
 VPN traffic is backhauled. A user in Lisbon accessing a SaaS application, connected to a full-tunnel VPN concentrator in Virginia, sends every packet across the Atlantic twice. That is a fixed latency tax on traffic that never needed to touch your network.
 
-VPNs also carry an MTU problem. IPsec with ESP adds roughly 50 to 73 bytes of overhead depending on cipher and NAT traversal; WireGuard adds 60 for IPv4. If the path MTU is 1500 and you do not account for the overhead, you get fragmentation or black-holed large packets — the classic symptom being that SSH connects fine but `scp` of a large file hangs. Clamping is the standard fix:
+VPNs also carry an MTU problem. IPsec with ESP adds roughly 50 to 73 bytes of overhead depending on cipher and NAT traversal; WireGuard adds 60 for IPv4. If the path MTU is 1500 and you do not account for the overhead, you get fragmentation or black-holed large packets: the classic symptom being that SSH connects fine but `scp` of a large file hangs. Clamping is the standard fix:
 
 ```bash
 # Clamp TCP MSS to the tunnel path MTU. Prevents large-packet black-holing.
@@ -151,7 +151,7 @@ ip link set mtu 1420 dev wg0
 
 TLS-over-TCP VPNs add a second problem: TCP inside TCP. When the outer connection retransmits, the inner connection is already retransmitting, and throughput collapses under packet loss. This is why serious TLS VPN implementations prefer DTLS or QUIC for the data channel and fall back to TCP only when UDP is blocked.
 
-ZTNA replaces backhaul with a broker point of presence, which usually sits closer to the user than your data center does. The new variable is connector placement — put connectors adjacent to the applications they front, and size them, because every session traverses one. Also budget for TLS termination at the broker: if the broker decrypts to inspect, that is both a performance cost and a data-handling decision your privacy and legal teams need to sign off on.
+ZTNA replaces backhaul with a broker point of presence, which usually sits closer to the user than your data center does. The new variable is connector placement: put connectors adjacent to the applications they front, and size them, because every session traverses one. Also budget for TLS termination at the broker: if the broker decrypts to inspect, that is both a performance cost and a data-handling decision your privacy and legal teams need to sign off on.
 
 ## Where a VPN Is Still the Right Answer
 
@@ -163,7 +163,7 @@ Being honest about this is what separates an architecture decision from a purcha
 
 **Network device administration.** Managing switches, firewalls, and out-of-band controllers over SSH and IPMI generally lands better on a VPN plus a hardened bastion than on an application broker.
 
-**Sovereignty and third-party constraints.** If your regulator or contract prohibits routing session metadata through a third-party control plane, a self-hosted VPN — or a self-hosted broker — may be the only compliant option.
+**Sovereignty and third-party constraints.** If your regulator or contract prohibits routing session metadata through a third-party control plane, a self-hosted VPN, or a self-hosted broker, may be the only compliant option.
 
 **Cost and scale.** WireGuard on a pair of small instances serving fifty engineers costs almost nothing. Per-user ZTNA licensing at that scale is real money that could fund other controls.
 
@@ -183,7 +183,7 @@ Broker outage equals total access outage, so the break-glass path must be design
 
 Run both. Anyone promising a clean cutover has not inventoried your application estate.
 
-Start by cataloging every remote-access destination, its protocol, and its user population. Move browser-accessible internal applications to ZTNA first — they are the largest group by count and the easiest to broker. Then take the agent-based path for TCP applications with defined ports.
+Start by cataloging every remote-access destination, its protocol, and its user population. Move browser-accessible internal applications to ZTNA first: they are the largest group by count and the easiest to broker. Then take the agent-based path for TCP applications with defined ports.
 
 As each application moves, remove its route from the VPN configuration. This is the step most migrations skip, and skipping it means the VPN remains a parallel unrestricted path that quietly nullifies every ZTNA policy you wrote. Narrow `AllowedIPs` or the equivalent as you go, until the VPN serves only the residual set: site-to-site, OT, and network administration.
 
@@ -194,7 +194,7 @@ Finally, keep both authentication paths behind the same identity provider with t
 ## Key Takeaways
 
 - The core difference is granularity: a VPN grants a network position, ZTNA grants an application. That determines what an attacker inherits from a stolen session.
-- ZTNA connectors dial outbound, removing the internet-facing pre-authentication listener from your network — but relocating that surface to the broker, not eliminating it.
+- ZTNA connectors dial outbound, removing the internet-facing pre-authentication listener from your network: but relocating that surface to the broker, not eliminating it.
 - If you keep a VPN, narrow the routed scope per role, enforce phishing-resistant MFA at the gateway, and patch it on an emergency cadence.
 - Verify continuous re-evaluation during a proof of concept. Session termination on posture or credential change is the feature that distinguishes real ZTNA from a rebranded proxy.
 - VPNs remain the right tool for site-to-site links, OT protocols, network device administration, and sovereignty-constrained environments.

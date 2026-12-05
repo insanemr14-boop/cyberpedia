@@ -1,7 +1,7 @@
 /**
  * Generates the raster icons referenced by site.webmanifest and BaseHead.
  *
- * Run manually (`npm run icons`) and commit the output — the deploy build must
+ * Run manually (`npm run icons`) and commit the output: the deploy build must
  * not depend on sharp or on system fonts being present in the CI container.
  */
 import sharp from 'sharp';

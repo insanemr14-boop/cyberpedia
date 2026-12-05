@@ -33,7 +33,7 @@ The most common SIEM failure is not a missed detection. It is a platform that in
 
 This happens because SIEM deployments are usually run as data collection projects. The success criterion becomes "how many sources are onboarded", which is measurable, procurable, and entirely disconnected from whether anything gets detected. Six months in, the team has full coverage of DHCP logs and no reliable detection for credential abuse in the identity provider.
 
-The alternative is to run the SIEM backwards: start from the detections and investigations you need to support, derive the log sources those require, and onboard nothing else until those are parsed, validated, and producing tuned rules. This piece covers how to do that — source prioritisation, normalisation, retention tiering, cost control, and the rule lifecycle that keeps content from rotting.
+The alternative is to run the SIEM backwards: start from the detections and investigations you need to support, derive the log sources those require, and onboard nothing else until those are parsed, validated, and producing tuned rules. This piece covers how to do that: source prioritisation, normalisation, retention tiering, cost control, and the rule lifecycle that keeps content from rotting.
 
 ## Prioritise Log Sources by Detection Value, Not by Availability
 
@@ -60,7 +60,7 @@ DNS and proxy sit lower than their investigative value would suggest, purely bec
 
 ## Normalisation Determines Whether Anything Is Queryable
 
-A SIEM full of unparsed events is a text search engine with a security-shaped invoice. Normalisation — mapping vendor fields into a consistent schema — is what makes cross-source correlation possible, and it is consistently the most under-resourced part of a deployment.
+A SIEM full of unparsed events is a text search engine with a security-shaped invoice. Normalisation, mapping vendor fields into a consistent schema, is what makes cross-source correlation possible, and it is consistently the most under-resourced part of a deployment.
 
 Pick a schema and enforce it. The Open Cybersecurity Schema Framework (OCSF) has become the common target; the Elastic Common Schema (ECS) is well established and pragmatic; several platforms impose their own. Which you choose matters far less than choosing one and rejecting sources that do not conform.
 
@@ -91,7 +91,7 @@ curl -s -u "$SIEM_USER:$SIEM_PASS" \
 
 ## The Ingest Cost Trap
 
-Volume-priced SIEM licensing creates a perverse incentive structure: the security team is penalised for visibility, and the natural response — dropping sources — reduces detection capability. The correct response is to reduce volume without reducing signal.
+Volume-priced SIEM licensing creates a perverse incentive structure: the security team is penalised for visibility, and the natural response, dropping sources, reduces detection capability. The correct response is to reduce volume without reducing signal.
 
 Filter at the source or at the collection tier, never in the SIEM. Windows Security logs are the standard example: a domain controller emits enormous volumes of event ID 4662 and 5145 that almost no detection uses. Collecting the specific event IDs your detections and investigations reference, rather than the whole channel, typically removes the majority of Windows volume at negligible cost to coverage.
 
@@ -103,7 +103,7 @@ Chargeback works where it can be implemented. When application teams see the ing
 
 ## Retention Tiering
 
-Retention should be driven by three separate requirements — detection, investigation, and compliance — which have different time horizons and different access patterns. Treating them as one requirement is what produces 400-day hot retention across everything.
+Retention should be driven by three separate requirements (detection, investigation, and compliance) which have different time horizons and different access patterns. Treating them as one requirement is what produces 400-day hot retention across everything.
 
 | Tier | Window | Contents | Access | Purpose |
 |---|---|---|---|---|
@@ -112,9 +112,9 @@ Retention should be driven by three separate requirements — detection, investi
 | Cold / searchable archive | 90 days to 1 year | All sources, compressed, schema-on-read | Minutes | Incident scoping, retrospective hunting after new intel |
 | Frozen / object storage | 1-7 years | Raw originals, immutable, integrity-hashed | Restore required | Regulatory retention, legal hold, breach investigation |
 
-The window that matters most is cold. Intrusions are routinely discovered long after initial access, and a team whose oldest queryable data is 30 days old cannot answer when the compromise started — which is the first question every regulator, insurer, and executive asks. Searchable archive tiers priced on storage rather than ingest make a one-year window affordable for almost any organisation.
+The window that matters most is cold. Intrusions are routinely discovered long after initial access, and a team whose oldest queryable data is 30 days old cannot answer when the compromise started: which is the first question every regulator, insurer, and executive asks. Searchable archive tiers priced on storage rather than ingest make a one-year window affordable for almost any organisation.
 
-Frozen tiers need integrity controls to be worth anything evidentially. Write-once storage with object lock, hashes recorded at write time, and documented chain of custody. Compliance regimes vary in their explicit demands — PCI DSS calls for a year with 90 days immediately available, others are less prescriptive — but the practical bar for incident work is higher than most compliance minimums anyway.
+Frozen tiers need integrity controls to be worth anything evidentially. Write-once storage with object lock, hashes recorded at write time, and documented chain of custody. Compliance regimes vary in their explicit demands (PCI DSS calls for a year with 90 days immediately available, others are less prescriptive) but the practical bar for incident work is higher than most compliance minimums anyway.
 
 ## Detection Rule Lifecycle
 
@@ -124,7 +124,7 @@ A rule moves through clear stages. It is proposed, then developed against a docu
 
 The monitor-only period is non-negotiable. A rule that goes straight to production is a commitment to whatever false positive volume it happens to produce, made without measuring it first. Two weeks of shadow running against live data reveals the benign sources of the pattern before analysts are the ones absorbing them.
 
-Review cadence should be driven by data. Every rule needs a fire count and a true-positive rate. Rules with high volume and low precision get tuned or retired. Rules that have not fired at all in ninety days are either covering a genuinely rare technique — in which case validate them with an atomic test — or broken.
+Review cadence should be driven by data. Every rule needs a fire count and a true-positive rate. Rules with high volume and low precision get tuned or retired. Rules that have not fired at all in ninety days are either covering a genuinely rare technique, in which case validate them with an atomic test, or broken.
 
 Here is what a tuned identity detection looks like once it has been through that process. The pattern is impossible-travel adjacent, but the value is in the exclusions, which is true of nearly all production detection logic.
 
@@ -197,9 +197,9 @@ A smaller SIEM with correct parsing, current content, and a searchable one-year 
 ## Key Takeaways
 
 - Derive log sources from the detections and investigations you need to support; identity provider logs, EDR telemetry, and cloud control plane events deliver the most detection value per gigabyte.
-- Enforce a single normalisation schema such as OCSF or ECS, resolve user identity to one canonical form, and monitor parse health and silent feeds daily — broken parsers fail without raising errors.
+- Enforce a single normalisation schema such as OCSF or ECS, resolve user identity to one canonical form, and monitor parse health and silent feeds daily: broken parsers fail without raising errors.
 - Filter and aggregate at the collection tier, route a filtered stream to the SIEM and a full-fidelity copy to object storage; this cuts cost and removes the lock-in of keeping your only copy in a licensed platform.
-- Tier retention against three distinct requirements — detection, investigation, and compliance — and prioritise a searchable archive of at least a year, because intrusion discovery routinely postdates initial access by months.
+- Tier retention against three distinct requirements (detection, investigation, and compliance) and prioritise a searchable archive of at least a year, because intrusion discovery routinely postdates initial access by months.
 - Run every new rule in monitor-only mode before production, attach an owner, runbook, and severity grading, and review rules on fire count and true-positive rate.
 - Audit sources against the detections that reference them; anything unreferenced and not compliance-mandated is spend without coverage.
 

@@ -5,7 +5,7 @@
  * TEXT-FREE BY DESIGN
  * resvg (the renderer behind sharp's SVG support) resolves fonts from the host
  * system. There is no guarantee the rendering machine has a font with Latin
- * glyphs — when it does not, every character rasterises as a tofu box, which
+ * glyphs: when it does not, every character rasterises as a tofu box, which
  * looks far worse than no text at all. So the card carries brand and category
  * identity through colour and vector artwork only. The article title reaches
  * social platforms through the `og:title` meta tag, which X, LinkedIn, Slack,
@@ -69,7 +69,7 @@ const ICONS = {
   'password-managers': 'M4 4h16v16H4zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm0 0v-1m0 10v1m4-5h1M7 12H6',
 };
 
-/** Minimal front-matter reader — avoids a YAML dependency for two fields. */
+/** Minimal front-matter reader: avoids a YAML dependency for two fields. */
 function readField(frontMatter, key) {
   const match = frontMatter.match(new RegExp(`^${key}:\\s*(.+)$`, 'm'));
   if (!match) return null;
@@ -173,4 +173,4 @@ await sharp(card('cybersecurity', 'cyberpedia-default'))
   .png({ compressionLevel: 9 })
   .toFile(fileURLToPath(new URL('../public/og-default.png', import.meta.url)));
 
-console.log(`\ndone — ${written} article cards + og-default.png`);
+console.log(`\ndone: ${written} article cards + og-default.png`);

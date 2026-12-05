@@ -33,7 +33,7 @@ The OWASP Top 10 is the most cited document in application security and the most
 
 That distinction gets lost the moment the list reaches a procurement questionnaire or a CI gate. An application can pass every Top 10 rule pack a scanner ships with and still be trivially compromised. Think of a business logic flaw in a refund flow, a race condition on a balance transfer, or a tenant isolation gap in a shared cache. Meanwhile a team can burn a quarter closing low-severity injection findings while the missing object-level authorization check that would actually lose the customer database sits untouched.
 
-This walkthrough treats each category as an engineering problem. For every one: what the category genuinely covers, one concrete example of the flaw, and the specific control that removes the class rather than the instance. Then the part most summaries skip — what the Top 10 excludes on purpose, and what you should adopt once you need a real requirements baseline instead of an awareness poster.
+This walkthrough treats each category as an engineering problem. For every one: what the category genuinely covers, one concrete example of the flaw, and the specific control that removes the class rather than the instance. Then the part most summaries skip: what the Top 10 excludes on purpose, and what you should adopt once you need a real requirements baseline instead of an awareness poster.
 
 ## What the Top 10 Actually Is
 
@@ -53,7 +53,7 @@ This category covers every failure to enforce what an authenticated principal is
 
 A concrete example: an invoice endpoint that reads the record by primary key and returns it, trusting that the client only requests identifiers it was shown. Every user is one integer increment away from another organisation's financials.
 
-The control is deny-by-default authorization enforced in one place, server-side, with the resource query itself scoped to the caller's tenant. Not a check bolted on after the fetch — the fetch must be incapable of returning a record the caller cannot see. Enforce it in a shared middleware or policy layer so that adding a route without a declared permission is a startup error, not a silent hole.
+The control is deny-by-default authorization enforced in one place, server-side, with the resource query itself scoped to the caller's tenant. Not a check bolted on after the fetch: the fetch must be incapable of returning a record the caller cannot see. Enforce it in a shared middleware or policy layer so that adding a route without a declared permission is a startup error, not a silent hole.
 
 ```javascript
 // Deny by default: a route with no declared permission refuses to serve.
@@ -92,9 +92,9 @@ The control is to stop hand-rolling. Use a vetted library at the highest availab
 
 ### Injection
 
-Injection covers SQL, NoSQL, OS command, LDAP, expression language and template injection, and — since the 2021 consolidation — cross-site scripting, which is injection into a browser parser. The unifying property is that untrusted data reaches an interpreter where it can change the structure of a statement rather than only its values.
+Injection covers SQL, NoSQL, OS command, LDAP, expression language and template injection, and, since the 2021 consolidation, cross-site scripting, which is injection into a browser parser. The unifying property is that untrusted data reaches an interpreter where it can change the structure of a statement rather than only its values.
 
-The control is separation of code and data at the interpreter boundary. Parameterised queries and prepared statements for SQL, parameterised APIs for shell execution (argument arrays, never a shell string), and context-aware output encoding plus a framework's auto-escaping for HTML. Where an identifier genuinely cannot be bound — a sort column, a table name — use a fixed allowlist, not escaping.
+The control is separation of code and data at the interpreter boundary. Parameterised queries and prepared statements for SQL, parameterised APIs for shell execution (argument arrays, never a shell string), and context-aware output encoding plus a framework's auto-escaping for HTML. Where an identifier genuinely cannot be bound (a sort column, a table name) use a fixed allowlist, not escaping.
 
 ```python
 # Secure: values are bound by the driver; identifiers come from a fixed allowlist.
@@ -162,7 +162,7 @@ The control set is well defined. Block passwords known to be breached, and drop 
 
 Code and infrastructure that trust artifacts from untrusted sources: unsigned updates, dependencies pulled from mutable tags, CI/CD pipelines that anyone with repository write access can alter, and insecure deserialisation of attacker-controlled objects.
 
-The control is verified provenance end to end — signed commits, signed artifacts, immutable digests instead of floating tags, and pipeline definitions protected by the same review requirements as production code. For deserialisation, refuse to deserialise into arbitrary types; use a data-only format with a schema.
+The control is verified provenance end to end: signed commits, signed artifacts, immutable digests instead of floating tags, and pipeline definitions protected by the same review requirements as production code. For deserialisation, refuse to deserialise into arbitrary types; use a data-only format with a schema.
 
 ### Security Logging and Monitoring Failures
 
@@ -197,13 +197,13 @@ The list is scoped to web application risk, ranked by prevalence. That scope exc
 
 Business logic abuse is the largest gap. Coupon stacking, negative-quantity orders, workflow step skipping and approval bypass are per-application flaws with no generic signature, which is exactly why they do not aggregate into a CWE ranking. Race conditions and time-of-check-to-time-of-use flaws sit in the same blind spot: a double-spend on a wallet withdrawal is not going to appear in a scanner report.
 
-Denial of service and availability engineering are out of scope. Client-side and browser-specific issues — prototype pollution, DOM clobbering, postMessage trust failures — are underrepresented relative to how often they appear in modern single-page applications. Multi-tenancy isolation, arguably the defining security property of [SaaS](/articles/cloud-security-shared-responsibility-model/), is folded inside access control rather than treated on its own.
+Denial of service and availability engineering are out of scope. Client-side and browser-specific issues (prototype pollution, DOM clobbering, postMessage trust failures) are underrepresented relative to how often they appear in modern single-page applications. Multi-tenancy isolation, arguably the defining security property of [SaaS](/articles/cloud-security-shared-responsibility-model/), is folded inside access control rather than treated on its own.
 
 OWASP addresses these gaps with separate documents rather than by expanding the flagship list: an API Security Top 10, a Mobile Top 10, and a Top 10 for [large language model](/articles/ai-security-risks-and-controls/) applications, among others. If you run an API-first product, the API list is more relevant to your architecture than the web list, and object-level and function-level authorization failures dominate it for the same reason they dominate here.
 
 ## From Awareness Document to Engineering Requirements
 
-Once the Top 10 has done its job of framing the risk categories, replace it with something testable. The Application Security Verification Standard is the intended successor artifact: a few hundred numbered, verifiable requirements organised by chapter, split into levels so you can choose a depth appropriate to the system. ASVS requirements read like acceptance criteria — verify that the application uses a single vetted access control mechanism — which means they can be mapped to test cases, assigned to owners and tracked.
+Once the Top 10 has done its job of framing the risk categories, replace it with something testable. The Application Security Verification Standard is the intended successor artifact: a few hundred numbered, verifiable requirements organised by chapter, split into levels so you can choose a depth appropriate to the system. ASVS requirements read like acceptance criteria, verify that the application uses a single vetted access control mechanism, which means they can be mapped to test cases, assigned to owners and tracked.
 
 Pair ASVS with the OWASP Cheat Sheet Series for implementation detail and the Web Security Testing Guide for how to verify. A practical adoption path is simple. Pick the ASVS level that matches your risk, gap-assess against it once, and turn the gaps into a backlog. Then use the Top 10 only for what it is good at: explaining to non-specialists why the backlog exists.
 
@@ -213,7 +213,7 @@ The failure mode to avoid is the compliance loop where a scanner is configured t
 
 - The Top 10 is a prevalence-ranked awareness document built from aggregated CWE data plus a survey; it is not a requirements standard and cannot be passed or failed.
 - Each entry is a bucket of dozens of CWEs, so "no findings in this category" describes your tooling's coverage, not your application's security.
-- Access control, cryptography and injection account for most real damage, and all three are fixed by structural controls — deny-by-default policy layers, vetted AEAD and KMS, parameterised interfaces — rather than by case-by-case patching.
+- Access control, cryptography and injection account for most real damage, and all three are fixed by structural controls (deny-by-default policy layers, vetted AEAD and KMS, parameterised interfaces) rather than by case-by-case patching.
 - Business logic abuse, race conditions, availability and most client-side flaws are outside the list's scope by design; API-first and mobile products need the companion OWASP lists.
 - Use ASVS for testable requirements, the Cheat Sheet Series for implementation, and the Testing Guide for verification once the Top 10 has framed the conversation.
 - Category names in a scanner report are not evidence. Evidence is a named owner who checked a specific requirement against a specific system.

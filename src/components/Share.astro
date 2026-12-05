@@ -152,7 +152,7 @@ const targets = [
         try {
           await navigator.share({ title: document.title, url: window.location.href });
         } catch {
-          // User dismissed the sheet — not an error worth surfacing.
+          // User dismissed the sheet: not an error worth surfacing.
         }
       });
     }

@@ -32,17 +32,17 @@ Most networks in small and mid-sized organizations are flat by accident. Someone
 
 Segmentation is the cheapest structural control available for that problem, and it is routinely deferred because the first attempt broke printing. That is a real risk, and the way to manage it is not to segment everything at once. It is to pick a small number of boundaries that materially reduce blast radius, roll them out in logging mode, and only then enforce.
 
-This guide assumes no dedicated security team — an infrastructure generalist, an existing firewall or router, managed switches, and a change window that has to be justified to someone who cares more about uptime than about lateral movement. Every technique here works with equipment you probably already own.
+This guide assumes no dedicated security team: an infrastructure generalist, an existing firewall or router, managed switches, and a change window that has to be justified to someone who cares more about uptime than about lateral movement. Every technique here works with equipment you probably already own.
 
 ## VLANs, Subnets, and Microsegmentation Are Different Things
 
 These terms get used interchangeably and they are not the same control.
 
-A **VLAN** is a layer 2 construct. It divides a switch into separate broadcast domains, tagged with an 802.1Q header. Hosts in different VLANs cannot ARP for each other. On its own, a VLAN provides isolation only until traffic reaches a router — the moment you configure a layer 3 interface for each VLAN, traffic flows freely between them unless something filters it.
+A **VLAN** is a layer 2 construct. It divides a switch into separate broadcast domains, tagged with an 802.1Q header. Hosts in different VLANs cannot ARP for each other. On its own, a VLAN provides isolation only until traffic reaches a router: the moment you configure a layer 3 interface for each VLAN, traffic flows freely between them unless something filters it.
 
 A **subnet** is a layer 3 construct. It defines an IP address range and, implicitly, where a host sends traffic that is not local. Subnets are how you write firewall rules, but a subnet boundary by itself enforces nothing.
 
-**Microsegmentation** places enforcement at or immediately adjacent to the workload — a host firewall, a hypervisor vSwitch filter, a cloud security group, or a service mesh sidecar. Its defining property is that traffic between two hosts in the same subnet can be blocked, which VLANs and subnets cannot do.
+**Microsegmentation** places enforcement at or immediately adjacent to the workload: a host firewall, a hypervisor vSwitch filter, a cloud security group, or a service mesh sidecar. Its defining property is that traffic between two hosts in the same subnet can be blocked, which VLANs and subnets cannot do.
 
 | Control | Layer | Blocks same-subnet traffic | Typical cost | Common failure mode |
 |---|---|---|---|---|
@@ -60,7 +60,7 @@ The practical reading: VLANs plus firewall zones give you north-south control be
 
 ## Choose Boundaries by Blast Radius
 
-Start by writing down the systems whose compromise would be existential: the identity directory, backup storage and its management plane, the hypervisor or cloud control plane, code signing and [CI/CD](/articles/devsecops-shifting-security-left/), and whatever holds regulated data — cardholder, patient, or personal.
+Start by writing down the systems whose compromise would be existential: the identity directory, backup storage and its management plane, the hypervisor or cloud control plane, code signing and [CI/CD](/articles/devsecops-shifting-security-left/), and whatever holds regulated data: cardholder, patient, or personal.
 
 Then write down the systems most likely to be compromised first: user endpoints, anything reachable from the internet, contractor and BYOD devices, and unpatchable embedded devices such as cameras, badge readers, HVAC controllers, and printers.
 
@@ -77,7 +77,7 @@ A workable starting topology for a mid-sized office, which fits comfortably on o
 | 50 | Voice | SIP provider only | No | VLAN 60 |
 | 60 | Management and jump hosts | Update mirrors only | Yes, admin ports | MFA-authenticated sessions only |
 
-Two design decisions in that table carry most of the value. First, VLAN 30 has no internet access at all — embedded devices that cannot be patched should not be able to reach a command-and-control server or exfiltrate anything, and almost none of them legitimately need outbound access. Second, administrative protocols are reachable only from VLAN 60, which means SSH on 22, RDP on 3389, WinRM on 5985 and 5986, and every device web interface are unreachable from a user laptop.
+Two design decisions in that table carry most of the value. First, VLAN 30 has no internet access at all: embedded devices that cannot be patched should not be able to reach a command-and-control server or exfiltrate anything, and almost none of them legitimately need outbound access. Second, administrative protocols are reachable only from VLAN 60, which means SSH on 22, RDP on 3389, WinRM on 5985 and 5986, and every device web interface are unreachable from a user laptop.
 
 ## Writing Rules That Survive Review
 
@@ -143,7 +143,7 @@ interface Vlan30
  ip access-group IOT_DENY_ALL in
 ```
 
-Note `log-input` rather than plain `log` — it records the ingress interface and source MAC, which is what you need to identify which physical device tripped the rule.
+Note `log-input` rather than plain `log`: it records the ingress interface and source MAC, which is what you need to identify which physical device tripped the rule.
 
 For containerized workloads, the same blast-radius logic expressed as a [Kubernetes](/articles/kubernetes-security-hardening-guide/) NetworkPolicy:
 
@@ -172,7 +172,7 @@ A default-deny egress policy that forgets DNS is the single most common way to t
 
 ## East-West Traffic Is the Part That Matters
 
-North-south filtering — traffic crossing the internet edge — is well covered in most environments. East-west traffic between internal hosts is usually unfiltered, and that is precisely the path an intruder uses after the initial foothold.
+North-south filtering, traffic crossing the internet edge, is well covered in most environments. East-west traffic between internal hosts is usually unfiltered, and that is precisely the path an intruder uses after the initial foothold.
 
 The protocols that carry lateral movement are a short list: SMB on 445, RPC on 135 plus the dynamic high-port range, WinRM on 5985 and 5986, RDP on 3389, SSH on 22, WMI, and LDAP on 389 and 636. If you do nothing else east-west, block workstation-to-workstation traffic on these ports. Normal users have no reason to open an SMB share on a colleague's laptop or open an RDP session to it.
 
@@ -198,7 +198,7 @@ The properties that matter:
 
 - Nothing else runs on it. No browsing, no email, no file shares, no general-purpose software.
 - It is the only source address permitted for administrative ports on the server and management segments, enforced at the firewall, not by convention.
-- Authentication is phishing-resistant — a hardware security key or smart card. A password plus a push notification is not sufficient for the box that reaches everything.
+- Authentication is phishing-resistant: a hardware security key or smart card. A password plus a push notification is not sufficient for the box that reaches everything.
 - Sessions are recorded, and the recordings are written to storage the jump host cannot modify.
 - Credentials used from it are not cached. Where possible, use just-in-time elevation so no standing administrative rights exist.
 
@@ -224,7 +224,7 @@ Host 10.10.20.*
 
 ### Observe Before You Enforce
 
-Put the rules in place with an action of log or permit-and-log, not deny. Run for at least one full business cycle — a month, so that period-end processing appears. Review the logs and turn the surprising flows into either explicit rules or decommissioning tickets.
+Put the rules in place with an action of log or permit-and-log, not deny. Run for at least one full business cycle: a month, so that period-end processing appears. Review the logs and turn the surprising flows into either explicit rules or decommissioning tickets.
 
 ### Move One Segment at a Time
 

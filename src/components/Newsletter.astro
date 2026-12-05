@@ -115,7 +115,7 @@ const { heading, body, buttonLabel, endpoint } = SITE.newsletter;
       if (!form.reportValidity()) return;
 
       const data = new FormData(form);
-      // Honeypot tripped — pretend success, do nothing.
+      // Honeypot tripped: pretend success, do nothing.
       if (data.get('company_website')) return;
       // A redirect would send fetch to our own /thank-you/ without CORS headers.
       data.delete('redirect');

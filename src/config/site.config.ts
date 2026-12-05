@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * SITE CONFIGURATION — the single tenant switch for this codebase.
+ * SITE CONFIGURATION: the single tenant switch for this codebase.
  * ============================================================================
  *
  * This platform is designed to power multiple publications (CyberPedia,
@@ -61,7 +61,7 @@ export interface SiteConfig {
     rss: string;
   };
   /**
-   * Analytics placeholders. Leave empty to disable — nothing is injected and
+   * Analytics placeholders. Leave empty to disable: nothing is injected and
    * no third-party origin is contacted until an ID is supplied.
    */
   analytics: {
@@ -129,7 +129,7 @@ export const SITE: SiteConfig = {
     logoPath: '/logo.svg',
   },
 
-  // Only profiles that actually exist are listed — a sameAs pointing at a
+  // Only profiles that actually exist are listed: a sameAs pointing at a
   // non-existent account is a negative trust signal, not a neutral one.
   social: {
     instagram: 'https://instagram.com/riocloud.in',
@@ -221,14 +221,14 @@ export const FOOTER_NAV = [
  *
  * Archives below the threshold are served `noindex, follow` and kept out of the
  * sitemap. They remain fully browsable and still pass link equity to the
- * articles — they simply do not compete as landing pages while they are thin.
+ * articles: they simply do not compete as landing pages while they are thin.
  *
  * The problem being solved: 25 category + 74 tag pages against 15 articles is a
  * ~6.6:1 ratio of listing pages to real content. Indexing all of them dilutes
  * the site's content-to-noise ratio, which is precisely the pattern the
  * helpful-content system penalises.
  *
- * Raise these as the archive grows — an archive earns indexing when it reads as
+ * Raise these as the archive grows: an archive earns indexing when it reads as
  * a genuine topic hub rather than a wrapper around one post.
  */
 export const INDEX_THRESHOLDS = {
@@ -276,13 +276,13 @@ export type ContentType = keyof typeof CONTENT_TYPES;
  * Separate from SITE because it is commercial copy, not site identity: the
  * articles exist to earn AdSense revenue AND to produce qualified enquiries for
  * RioCloud Solutions, and this is the second half of that. Matched to the
- * niche — a reader who just finished a hardening guide is offered a review of
+ * niche: a reader who just finished a hardening guide is offered a review of
  * their own posture, not a generic "book a call".
  */
 export const LEAD = {
   heading: 'Want this checked against your own environment?',
   blurb:
-    'We run security posture reviews for engineering teams — cloud config, access control, CI/CD and the gaps between them. Tell us what you are running and we will tell you where we would look first. No charge for the conversation.',
+    'We run security posture reviews for engineering teams: cloud config, access control, CI/CD and the gaps between them. Tell us what you are running and we will tell you where we would look first. No charge for the conversation.',
   prompt: 'What are you running, and what worries you most?',
   button: 'Request a posture review',
   subject: 'Security posture enquiry',
